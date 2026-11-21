@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ShareModal from '@/components/ShareModal';
 import AddEditGiftModal from '@/components/AddEditGiftModal';
+import { getEventTheme } from '@/lib/eventThemes';
 import {
   Plus,
   Share2,
@@ -24,7 +25,16 @@ import {
   Loader2,
   ArrowLeft,
   Coins,
+  Filter,
 } from 'lucide-react';
+
+const ASPECT_STYLES = [
+  'aspect-[3/4]',
+  'aspect-[4/5]',
+  'aspect-[1/1]',
+  'aspect-[2/3]',
+  'aspect-[3/4]',
+];
 
 export default function WishlistBuilderPage() {
   const params = useParams();
@@ -37,6 +47,7 @@ export default function WishlistBuilderPage() {
   const [addGiftModalOpen, setAddGiftModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [seeding, setSeeding] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
   const fetchData = async () => {
     if (!eventId) return;
@@ -68,7 +79,7 @@ export default function WishlistBuilderPage() {
   }, [eventId]);
 
   const handleDeleteItem = async (itemId: string, title: string) => {
-    if (!confirm(`Are you sure you want to remove "${title}" from your wishlist?`)) {
+    if (!confirm(`Are you sure you want to remove "${title}" from your wishlist moodboard?`)) {
       return;
     }
 
@@ -124,7 +135,7 @@ export default function WishlistBuilderPage() {
 
   // Delete all template items
   const handleDeleteTemplates = async () => {
-    if (!confirm('Are you sure you want to remove starter template gifts from this event?')) return;
+    if (!confirm('Are you sure you want to remove starter inspiration gifts from this event?')) return;
     try {
       const res = await fetch(`/api/events/${eventId}/seed-demo`, { method: 'DELETE' });
       if (res.ok) {
@@ -135,12 +146,27 @@ export default function WishlistBuilderPage() {
     }
   };
 
+  // Extract categories
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    items.forEach((i) => {
+      if (i.category) set.add(i.category);
+    });
+    return ['All', ...Array.from(set)];
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    if (selectedCategory === 'All') return items;
+    return items.filter((i) => i.category === selectedCategory);
+  }, [items, selectedCategory]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-cream-100 flex flex-col">
         <Navbar />
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex-1 flex flex-col items-center justify-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-coral-500" />
+          <p className="text-xs text-taupe-500 font-medium">Loading your moodboard...</p>
         </div>
       </div>
     );
@@ -149,90 +175,91 @@ export default function WishlistBuilderPage() {
   const hasDemoItems = items.some((i) => i.is_demo === 1);
   const totalReserved = items.filter((i) => (i.quantity_reserved || 0) >= (i.quantity_desired || 1)).length;
   const eventCurrency = event?.currency || 'USD';
+  const theme = getEventTheme(event?.event_type);
 
   return (
     <div className="min-h-screen bg-cream-100 flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8">
-        {/* Back and Title header */}
-        <div className="space-y-4">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+        {/* Header Breadcrumbs */}
+        <div className="flex items-center justify-between">
           <a
             href="/dashboard/events"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-taupe-600 hover:text-ink-900 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to all events</span>
+            <span>Back to all celebrations</span>
           </a>
 
-          {/* Banner Card */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-300 shadow-delicate flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="flex gap-5 items-center">
-              {event?.cover_image && (
-                <img
-                  src={event.cover_image}
-                  alt={event.title}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-cream-300 shadow-delicate shrink-0"
-                />
-              )}
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs uppercase tracking-widest text-coral-600 font-semibold">
-                    {event?.event_type} Registry
-                  </span>
-                  <span className="text-xs text-taupe-400">•</span>
-                  <span className="text-xs text-taupe-500 font-medium">
-                    {new Date(event?.event_date).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}
-                  </span>
-                  <span className="text-xs text-taupe-400">•</span>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-butter-100 text-butter-700 border border-butter-200">
-                    {eventCurrency}
-                  </span>
-                </div>
-                <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink-950">
-                  {event?.title}
-                </h1>
-                <p className="text-xs sm:text-sm text-taupe-600">
-                  {items.length} gifts on list • {totalReserved} reserved
-                </p>
+          <a
+            href={`/w/${event?.slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-coral-600 hover:text-coral-700 bg-white border border-cream-300 px-4 py-2 rounded-full shadow-delicate hover:shadow-soft transition-all"
+          >
+            <span>Preview Guest Moodboard</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+
+        {/* Hero Moodboard Header Card */}
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-300 shadow-delicate flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="flex gap-5 items-center">
+            {event?.cover_image && (
+              <img
+                src={event.cover_image}
+                alt={event.title}
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-cream-300 shadow-delicate shrink-0"
+              />
+            )}
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`text-xs uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full border ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}>
+                  {event?.event_type} Registry
+                </span>
+                <span className="text-xs text-taupe-400">•</span>
+                <span className="text-xs text-taupe-500 font-medium">
+                  {new Date(event?.event_date).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })}
+                </span>
+                <span className="text-xs text-taupe-400">•</span>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-butter-100 text-butter-700 border border-butter-200">
+                  {eventCurrency}
+                </span>
               </div>
+              <h1 className="font-serif text-2xl sm:text-4xl font-bold text-ink-950">
+                {event?.title}
+              </h1>
+              <p className="text-xs sm:text-sm text-taupe-600">
+                {items.length} wishes pinned • {totalReserved} reserved by guests ♡
+              </p>
             </div>
+          </div>
 
-            {/* Top action buttons */}
-            <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-              <button
-                onClick={() => {
-                  setEditingItem(null);
-                  setAddGiftModalOpen(true);
-                }}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add a Gift ♡</span>
-              </button>
+          {/* Top Actions */}
+          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+            <button
+              onClick={() => {
+                setEditingItem(null);
+                setAddGiftModalOpen(true);
+              }}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-semibold shadow-soft hover:shadow-soft-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add a Wish ♡</span>
+            </button>
 
-              <button
-                onClick={() => setShareModalOpen(true)}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-cream-100 hover:bg-cream-200 text-ink-900 border border-cream-300 text-xs font-semibold shadow-delicate transition-all"
-              >
-                <Share2 className="w-4 h-4 text-coral-500" />
-                <span>Share Link</span>
-              </button>
-
-              <a
-                href={`/w/${event?.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 rounded-full bg-white hover:bg-cream-100 text-taupe-600 border border-cream-300 transition-colors"
-                title="Preview guest view"
-              >
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
+            <button
+              onClick={() => setShareModalOpen(true)}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-cream-100 hover:bg-cream-200 text-ink-900 border border-cream-300 text-xs sm:text-sm font-semibold shadow-delicate transition-all"
+            >
+              <Share2 className="w-4 h-4 text-coral-500" />
+              <span>Share Moodboard</span>
+            </button>
           </div>
         </div>
 
@@ -241,7 +268,7 @@ export default function WishlistBuilderPage() {
           <div className="flex items-center gap-2.5">
             <Lock className="w-4 h-4 text-coral-500 shrink-0" />
             <span>
-              <strong>Surprise preservation active:</strong> You can see that an item is reserved, but guest identities, emails, and surprise messages will remain strictly hidden until your celebration!
+              <strong>Surprise preservation active:</strong> You can see which gifts are reserved, but guest identities, emails, and notes remain strictly secret until celebration day!
             </span>
           </div>
 
@@ -260,22 +287,41 @@ export default function WishlistBuilderPage() {
                 onClick={handleDeleteTemplates}
                 className="text-[11px] font-semibold text-taupe-600 hover:text-coral-600 bg-white border border-cream-300 px-3 py-1.5 rounded-full transition-colors"
               >
-                Remove Template Gifts
+                Remove Starter Ideas
               </button>
             )}
           </div>
         </div>
 
-        {/* Wishlist Items Grid */}
+        {/* Pinterest Category Filter Pills */}
+        {categories.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`text-xs px-4 py-2 rounded-full font-medium transition-all ${
+                  selectedCategory === cat
+                    ? 'bg-ink-900 text-white shadow-soft ring-2 ring-coral-300'
+                    : 'bg-white hover:bg-cream-100 text-taupe-700 border border-cream-300 shadow-delicate'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Pinterest Masonry Wishlist Feed */}
         {items.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 border border-cream-300 text-center space-y-4 max-w-md mx-auto my-6">
+          <div className="bg-white rounded-3xl p-12 border border-cream-300 text-center space-y-5 max-w-md mx-auto my-6 shadow-delicate">
             <div className="w-16 h-16 rounded-full bg-peach-100 text-coral-500 mx-auto flex items-center justify-center">
               <Gift className="w-8 h-8" />
             </div>
-            <div className="space-y-1">
-              <h3 className="font-serif text-2xl font-bold text-ink-900">Your wishlist is empty</h3>
+            <div className="space-y-1.5">
+              <h3 className="font-serif text-2xl font-bold text-ink-900">Your moodboard is empty</h3>
               <p className="text-sm text-taupe-600">
-                Start adding items you love, or click below to load starter ideas.
+                Start adding items you love, or load curated starter inspiration ideas.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -284,187 +330,214 @@ export default function WishlistBuilderPage() {
                   setEditingItem(null);
                   setAddGiftModalOpen(true);
                 }}
-                className="w-full sm:w-auto px-6 py-3 rounded-full bg-coral-500 text-white text-xs font-semibold shadow-soft"
+                className="w-full sm:w-auto px-6 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft"
               >
-                Add My First Gift
+                Pin My First Wish ♡
               </button>
               <button
                 onClick={handleSeedInspiration}
                 disabled={seeding}
-                className="w-full sm:w-auto px-5 py-3 rounded-full bg-cream-100 border border-cream-300 text-ink-900 text-xs font-semibold"
+                className="w-full sm:w-auto px-5 py-3 rounded-full bg-cream-100 border border-cream-300 text-ink-900 text-xs font-semibold hover:bg-cream-200 transition-colors"
               >
                 Load Starter Ideas
               </button>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {items.map((item, index) => {
+          <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
+            {/* First Pin: "Add a Wish" Interactive Pin */}
+            <div
+              onClick={() => {
+                setEditingItem(null);
+                setAddGiftModalOpen(true);
+              }}
+              className="break-inside-avoid group cursor-pointer rounded-3xl border-2 border-dashed border-peach-300 hover:border-coral-500 bg-peach-50/40 hover:bg-peach-50/80 p-8 flex flex-col items-center justify-center text-center transition-all duration-300 min-h-[220px] shadow-delicate hover:shadow-soft"
+            >
+              <div className="w-14 h-14 rounded-full bg-white border border-peach-200 text-coral-500 flex items-center justify-center shadow-delicate group-hover:scale-110 transition-transform mb-3">
+                <Plus className="w-7 h-7" />
+              </div>
+              <h3 className="font-serif font-bold text-ink-900 text-base">Pin a New Wish</h3>
+              <p className="text-xs text-taupe-500 mt-1 max-w-[180px]">
+                Add something you truly desire for this celebration ♡
+              </p>
+            </div>
+
+            {/* Visual Wish Pins */}
+            {filteredItems.map((item, index) => {
               const isReserved = (item.quantity_reserved || 0) >= (item.quantity_desired || 1);
+              const aspectClass = ASPECT_STYLES[index % ASPECT_STYLES.length];
 
               return (
                 <div
                   key={item.id}
-                  className={`bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-delicate hover:shadow-soft transition-all flex flex-col justify-between ${
-                    isReserved ? 'bg-cream-50/70 border-peach-200' : ''
-                  }`}
+                  className="break-inside-avoid group relative bg-white rounded-3xl overflow-hidden border border-cream-300 shadow-delicate hover:shadow-soft-lg transition-all duration-300 flex flex-col"
                 >
-                  <div>
-                    {/* Item Image */}
-                    <div className="h-52 relative bg-cream-100 overflow-hidden">
-                      {item.image_url ? (
-                        <img
-                          src={item.image_url}
-                          alt={item.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center text-taupe-400">
-                          <Gift className="w-10 h-10 mb-1" />
-                          <span className="text-xs font-medium">No image</span>
-                        </div>
-                      )}
-
-                      {/* Priority Tag */}
-                      <div className="absolute top-3 left-3">
-                        <span
-                          className={`text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-delicate ${
-                            item.priority === 'Must have'
-                              ? 'bg-coral-500 text-white'
-                              : item.priority === 'Would love'
-                              ? 'bg-peach-100 text-coral-700 border border-peach-300'
-                              : 'bg-white/90 backdrop-blur-sm text-taupe-700 border border-cream-300'
-                          }`}
-                        >
-                          {item.priority}
-                        </span>
+                  {/* Photo Pin Container */}
+                  <div className={`relative w-full ${aspectClass} overflow-hidden bg-cream-100`}>
+                    {item.image_url ? (
+                      <img
+                        src={item.image_url}
+                        alt={item.title}
+                        className={`w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${
+                          isReserved ? 'grayscale-[20%] opacity-85' : ''
+                        }`}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center text-taupe-400 p-4 text-center">
+                        <Gift className="w-10 h-10 mb-1 text-taupe-300" />
+                        <span className="text-xs font-serif font-medium">{item.title}</span>
                       </div>
+                    )}
 
-                      {/* Template badge */}
+                    {/* Gradient Overlay on Hover */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+                    {/* Top Badges */}
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
+                      <span
+                        className={`text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-delicate backdrop-blur-md ${
+                          item.priority === 'Must have'
+                            ? 'bg-coral-500 text-white'
+                            : item.priority === 'Would love'
+                            ? 'bg-peach-100/95 text-coral-700 border border-peach-200'
+                            : 'bg-white/90 text-taupe-700 border border-cream-300'
+                        }`}
+                      >
+                        {item.priority === 'Must have' && '♡ '}
+                        {item.priority}
+                      </span>
+
                       {item.is_demo === 1 && (
-                        <div className="absolute top-3 right-3">
-                          <span className="text-[9px] font-semibold uppercase px-2 py-0.5 rounded-md bg-taupe-700 text-white shadow-delicate">
-                            Inspiration Idea
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Reserved Overlay Badge */}
-                      {isReserved && (
-                        <div className="absolute inset-0 bg-ink-950/25 backdrop-blur-[1px] flex items-center justify-center">
-                          <div className="bg-white/95 px-4 py-2 rounded-2xl shadow-soft-lg border border-cream-300 text-center">
-                            <span className="text-xs font-bold text-coral-600 flex items-center gap-1.5">
-                              <CheckCircle2 className="w-4 h-4 text-coral-500" />
-                              <span>Reserved by a guest ♡</span>
-                            </span>
-                            <span className="text-[10px] text-taupe-500 block mt-0.5">
-                              Surprise kept secret!
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Card Content */}
-                    <div className="p-5 space-y-3">
-                      <div>
-                        {item.brand && (
-                          <span className="text-[10px] uppercase font-bold tracking-wider text-coral-500 block truncate">
-                            {item.brand}
-                          </span>
-                        )}
-                        <h3 className="font-serif text-base font-bold text-ink-900 line-clamp-2 mt-0.5">
-                          {item.title}
-                        </h3>
-                        {item.price && (
-                          <p className="text-sm font-semibold text-taupe-600 mt-1">
-                            Est. {item.currency || eventCurrency} {item.price}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Details & preferences pill tags */}
-                      <div className="flex flex-wrap gap-1.5 text-[11px]">
-                        <span className="px-2 py-0.5 bg-cream-100 rounded-md border border-cream-300 text-taupe-700">
-                          {item.category}
+                        <span className="text-[9px] font-semibold uppercase px-2 py-0.5 rounded-md bg-taupe-800 text-white shadow-delicate">
+                          Idea
                         </span>
-                        {item.color_preference && (
-                          <span className="px-2 py-0.5 bg-cream-100 rounded-md border border-cream-300 text-taupe-700">
-                            Color: {item.color_preference}
-                          </span>
-                        )}
-                        {item.size_preference && (
-                          <span className="px-2 py-0.5 bg-cream-100 rounded-md border border-cream-300 text-taupe-700">
-                            Size: {item.size_preference}
-                          </span>
-                        )}
-                        {item.scent_or_flavor && (
-                          <span className="px-2 py-0.5 bg-cream-100 rounded-md border border-cream-300 text-taupe-700">
-                            Scent: {item.scent_or_flavor}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Personal Note */}
-                      {item.personal_notes && (
-                        <p className="text-xs italic text-taupe-600 bg-cream-50 p-2.5 rounded-xl border border-cream-200">
-                          &quot;{item.personal_notes}&quot;
-                        </p>
                       )}
                     </div>
-                  </div>
 
-                  {/* Actions & Reordering */}
-                  <div className="p-4 pt-2 border-t border-cream-200/80 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1">
+                    {/* Floating Hover Controls (Edit, Delete, Move) */}
+                    <div className="absolute bottom-3 right-3 flex items-center gap-1.5 z-10 opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
                       <button
                         onClick={() => handleMove(index, 'up')}
                         disabled={index === 0}
-                        className="p-1.5 rounded-lg border border-cream-300 hover:bg-cream-100 disabled:opacity-30 text-taupe-600 transition-colors"
-                        title="Move Up"
+                        className="p-2 rounded-full bg-white/90 text-ink-900 hover:bg-white shadow-delicate disabled:opacity-30 transition-all"
+                        title="Move Pin Up"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleMove(index, 'down')}
                         disabled={index === items.length - 1}
-                        className="p-1.5 rounded-lg border border-cream-300 hover:bg-cream-100 disabled:opacity-30 text-taupe-600 transition-colors"
-                        title="Move Down"
+                        className="p-2 rounded-full bg-white/90 text-ink-900 hover:bg-white shadow-delicate disabled:opacity-30 transition-all"
+                        title="Move Pin Down"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {item.product_url && (
-                        <a
-                          href={item.product_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="p-2 rounded-lg border border-cream-300 hover:bg-cream-100 text-taupe-600 hover:text-ink-900 transition-colors"
-                          title="View Product Link"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-
                       <button
                         onClick={() => {
                           setEditingItem(item);
                           setAddGiftModalOpen(true);
                         }}
-                        className="p-2 rounded-lg border border-cream-300 hover:bg-cream-100 text-taupe-600 hover:text-ink-900 transition-colors"
-                        title="Edit details"
+                        className="p-2 rounded-full bg-white/90 text-ink-900 hover:bg-white shadow-delicate transition-all"
+                        title="Edit Wish"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-3.5 h-3.5 text-coral-500" />
                       </button>
-
                       <button
                         onClick={() => handleDeleteItem(item.id, item.title)}
-                        className="p-2 rounded-lg border border-cream-300 hover:bg-coral-50 text-taupe-400 hover:text-coral-600 transition-colors"
-                        title="Delete gift"
+                        className="p-2 rounded-full bg-white/90 text-taupe-600 hover:text-coral-600 hover:bg-white shadow-delicate transition-all"
+                        title="Delete Wish"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    {/* Reserved Overlay Badge */}
+                    {isReserved && (
+                      <div className="absolute inset-0 bg-ink-950/35 backdrop-blur-[1px] flex items-center justify-center p-4 z-20">
+                        <div className="bg-white/95 px-4 py-2 rounded-2xl shadow-soft border border-cream-300 text-center max-w-[90%]">
+                          <span className="text-xs font-bold text-coral-600 flex items-center gap-1.5 justify-center">
+                            <CheckCircle2 className="w-4 h-4 text-coral-500" />
+                            <span>Reserved by guest ♡</span>
+                          </span>
+                          <span className="text-[10px] text-taupe-500 block mt-0.5">
+                            Surprise kept secret!
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Pin Description / Typography */}
+                  <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        {item.brand && (
+                          <span className="text-[10px] uppercase font-bold tracking-wider text-coral-500 truncate">
+                            {item.brand}
+                          </span>
+                        )}
+                        <span className="text-[10px] font-medium text-taupe-500 px-2 py-0.5 rounded-md bg-cream-100 border border-cream-200">
+                          {item.category}
+                        </span>
+                      </div>
+
+                      <h3 className="font-serif text-base sm:text-lg font-bold text-ink-950 line-clamp-2 leading-snug">
+                        {item.title}
+                      </h3>
+
+                      {item.price && (
+                        <p className="text-xs font-semibold text-taupe-700">
+                          Est. {item.currency || eventCurrency} {Number(item.price).toLocaleString()}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Preferences pills */}
+                    {(item.color_preference || item.size_preference || item.scent_or_flavor) && (
+                      <div className="flex flex-wrap gap-1 text-[10px] pt-1">
+                        {item.color_preference && (
+                          <span className="px-2 py-0.5 bg-cream-100 rounded-md text-taupe-700">
+                            Color: {item.color_preference}
+                          </span>
+                        )}
+                        {item.size_preference && (
+                          <span className="px-2 py-0.5 bg-cream-100 rounded-md text-taupe-700">
+                            Size: {item.size_preference}
+                          </span>
+                        )}
+                        {item.scent_or_flavor && (
+                          <span className="px-2 py-0.5 bg-cream-100 rounded-md text-taupe-700">
+                            Scent: {item.scent_or_flavor}
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Personal Note */}
+                    {item.personal_notes && (
+                      <div className="p-2.5 bg-peach-50/70 rounded-xl border border-peach-200/70 text-[11px] italic text-taupe-700 leading-relaxed">
+                        &ldquo;{item.personal_notes}&rdquo;
+                      </div>
+                    )}
+
+                    {/* Mobile visible action footer */}
+                    <div className="pt-2 sm:hidden flex items-center justify-end gap-2 border-t border-cream-200">
+                      <button
+                        onClick={() => {
+                          setEditingItem(item);
+                          setAddGiftModalOpen(true);
+                        }}
+                        className="p-2 rounded-xl border border-cream-300 text-xs font-semibold text-ink-900 flex items-center gap-1"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        onClick={() => handleDeleteItem(item.id, item.title)}
+                        className="p-2 rounded-xl border border-cream-300 text-xs font-semibold text-coral-600 flex items-center gap-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
                       </button>
                     </div>
                   </div>

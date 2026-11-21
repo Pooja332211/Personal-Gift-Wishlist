@@ -42,7 +42,7 @@ h1, h2, h3, h4, .font-serif {
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -59,17 +59,64 @@ h1, h2, h3, h4, .font-serif {
   }
 }
 
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .animate-fade-in {
-  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-gentle-pulse {
   animation: pulseGently 3s ease-in-out infinite;
 }
 
+.animate-heart-pop {
+  animation: heartPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Pinterest-style Masonry Utilities */
+.masonry-columns {
+  column-count: 1;
+  column-gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .masonry-columns {
+    column-count: 2;
+  }
+}
+
+@media (min-width: 900px) {
+  .masonry-columns {
+    column-count: 3;
+  }
+}
+
+@media (min-width: 1200px) {
+  .masonry-columns {
+    column-count: 4;
+  }
+}
+
+.masonry-item {
+  break-inside: avoid;
+  margin-bottom: 1.25rem;
+  display: inline-block;
+  width: 100%;
+}
+
 /* Delicate subtle transitions */
 .smooth-transition {
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Generous touch targets for mobile (at least 44px) */
