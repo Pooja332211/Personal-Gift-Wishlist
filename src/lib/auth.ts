@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { NextRequest } from 'next/server';
 import { getDb } from './db';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'giftwish_secret_pooja_secure_key_2026';
+const JWT_SECRET = process.env.JWT_SECRET || 'giftwish_app_session_secret_2026_secure_key';
 const COOKIE_NAME = 'giftwish_session';
 
 export interface AuthUser {

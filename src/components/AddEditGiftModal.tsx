@@ -48,6 +48,18 @@ const CATEGORIES = [
 
 const PRIORITIES = ['Must have', 'Would love', 'Just an idea'];
 
+const CURRENCIES = [
+  { code: 'USD', symbol: '$' },
+  { code: 'EUR', symbol: '€' },
+  { code: 'GBP', symbol: '£' },
+  { code: 'INR', symbol: '₹' },
+  { code: 'CAD', symbol: '$' },
+  { code: 'AUD', symbol: '$' },
+  { code: 'JPY', symbol: '¥' },
+  { code: 'SGD', symbol: '$' },
+  { code: 'AED', symbol: 'AED' },
+];
+
 export default function AddEditGiftModal({
   isOpen,
   onClose,
@@ -65,7 +77,7 @@ export default function AddEditGiftModal({
     currency: 'USD',
     min_budget: '',
     max_budget: '',
-    category: 'Beauty & Perfume',
+    category: 'Home & Decor',
     color_preference: '',
     size_preference: '',
     model_spec: '',
@@ -100,7 +112,7 @@ export default function AddEditGiftModal({
         currency: 'USD',
         min_budget: '',
         max_budget: '',
-        category: 'Beauty & Perfume',
+        category: 'Home & Decor',
         color_preference: '',
         size_preference: '',
         model_spec: '',
@@ -220,7 +232,7 @@ export default function AddEditGiftModal({
         </button>
 
         <div className="space-y-1 mb-6">
-          <span className="text-xs uppercase tracking-widest text-rose-500 font-semibold">
+          <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold">
             {initialData ? 'Update Gift' : 'New Wishlist Item'}
           </span>
           <h3 className="font-serif text-2xl font-bold text-ink-900">
@@ -232,7 +244,7 @@ export default function AddEditGiftModal({
         </div>
 
         {error && (
-          <div className="p-3 mb-4 text-xs bg-rose-50 border border-rose-200 text-rose-700 rounded-xl">
+          <div className="p-3 mb-4 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-xl">
             {error}
           </div>
         )}
@@ -249,28 +261,28 @@ export default function AddEditGiftModal({
                   placeholder="https://..."
                   value={formData.product_url || ''}
                   onChange={(e) => setFormData({ ...formData, product_url: e.target.value })}
-                  className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none transition-all"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleAutoFetch}
                 disabled={scraping || !formData.product_url}
-                className="px-4 py-2.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-ink-900 text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 transition-all border border-cream-300 shrink-0"
+                className="px-4 py-2.5 rounded-xl bg-peach-50 hover:bg-peach-100 text-ink-900 text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 transition-all border border-peach-200 shrink-0"
               >
                 {scraping ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-500" /> Autofilling...
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-coral-500" /> Autofilling...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5 text-rose-500" /> Autofill Info
+                    <Sparkles className="w-3.5 h-3.5 text-coral-500" /> Autofill Info
                   </>
                 )}
               </button>
             </div>
             <p className="text-[11px] text-taupe-500">
-              Paste a link from Sephora, Amazon, or brand store to automatically fetch details.
+              Paste a link from an online store to automatically fetch details.
             </p>
           </div>
 
@@ -278,25 +290,25 @@ export default function AddEditGiftModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2 space-y-1.5">
               <label className="text-xs font-semibold text-ink-900">
-                Gift Name <span className="text-rose-500">*</span>
+                Gift Name <span className="text-coral-500">*</span>
               </label>
               <input
                 type="text"
                 required
-                placeholder="e.g. Diptyque Baies Scented Candle"
+                placeholder="e.g. Stoneware Serving Platter"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
               />
             </div>
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-ink-900">Brand / Store</label>
               <input
                 type="text"
-                placeholder="e.g. Diptyque"
+                placeholder="e.g. Ceramic Workshop"
                 value={formData.brand || ''}
                 onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
               />
             </div>
           </div>
@@ -333,11 +345,11 @@ export default function AddEditGiftModal({
                   placeholder="Or paste an image web link (https://...)"
                   value={formData.image_url || ''}
                   onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 focus:bg-white outline-none"
+                  className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
                 />
                 <div className="flex items-center gap-2">
                   <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-cream-100 border border-cream-300 text-ink-900 text-xs font-medium transition-colors shadow-delicate">
-                    <Upload className="w-3.5 h-3.5 text-rose-500" />
+                    <Upload className="w-3.5 h-3.5 text-coral-500" />
                     <span>{uploading ? 'Uploading...' : 'Upload from Device'}</span>
                     <input
                       type="file"
@@ -356,14 +368,14 @@ export default function AddEditGiftModal({
           {/* Price, Currency, Category, Priority */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Price</label>
+              <label className="text-xs font-semibold text-ink-900">Estimated Price</label>
               <input
                 type="number"
                 step="0.01"
-                placeholder="150"
+                placeholder="85"
                 value={formData.price}
                 onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none"
+                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
               />
             </div>
 
@@ -372,14 +384,13 @@ export default function AddEditGiftModal({
               <select
                 value={formData.currency}
                 onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none"
+                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
               >
-                <option value="USD">USD ($)</option>
-                <option value="INR">INR (₹)</option>
-                <option value="GBP">GBP (£)</option>
-                <option value="EUR">EUR (€)</option>
-                <option value="CAD">CAD ($)</option>
-                <option value="AUD">AUD ($)</option>
+                {CURRENCIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} ({c.symbol})
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -388,7 +399,7 @@ export default function AddEditGiftModal({
               <select
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none"
+                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -403,7 +414,7 @@ export default function AddEditGiftModal({
               <select
                 value={formData.priority}
                 onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none"
+                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
               >
                 {PRIORITIES.map((p) => (
                   <option key={p} value={p}>
@@ -414,7 +425,7 @@ export default function AddEditGiftModal({
             </div>
           </div>
 
-          {/* Preferences: Color, Size, Scent/Flavor, Model */}
+          {/* Preferences */}
           <div className="bg-cream-100/60 p-4 rounded-2xl border border-cream-300/80 space-y-3">
             <span className="text-[11px] font-bold uppercase tracking-wider text-taupe-500">
               Preferences & Specifics (Optional)
@@ -424,7 +435,7 @@ export default function AddEditGiftModal({
                 <label className="text-[11px] font-medium text-taupe-700">Color</label>
                 <input
                   type="text"
-                  placeholder="e.g. Oatmeal / Taupe"
+                  placeholder="e.g. Oatmeal / Camel"
                   value={formData.color_preference || ''}
                   onChange={(e) => setFormData({ ...formData, color_preference: e.target.value })}
                   className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-cream-300 bg-white outline-none"
@@ -435,7 +446,7 @@ export default function AddEditGiftModal({
                 <label className="text-[11px] font-medium text-taupe-700">Size / Volume</label>
                 <input
                   type="text"
-                  placeholder="e.g. Small / 100ml"
+                  placeholder="e.g. Medium / 500ml"
                   value={formData.size_preference || ''}
                   onChange={(e) => setFormData({ ...formData, size_preference: e.target.value })}
                   className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-cream-300 bg-white outline-none"
@@ -446,7 +457,7 @@ export default function AddEditGiftModal({
                 <label className="text-[11px] font-medium text-taupe-700">Scent / Flavor</label>
                 <input
                   type="text"
-                  placeholder="e.g. Rose / Vanilla"
+                  placeholder="e.g. Lavender / Amber"
                   value={formData.scent_or_flavor || ''}
                   onChange={(e) => setFormData({ ...formData, scent_or_flavor: e.target.value })}
                   className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-cream-300 bg-white outline-none"
@@ -457,7 +468,7 @@ export default function AddEditGiftModal({
                 <label className="text-[11px] font-medium text-taupe-700">Model / Edition</label>
                 <input
                   type="text"
-                  placeholder="e.g. 2026 Edition"
+                  placeholder="e.g. Edition 2"
                   value={formData.model_spec || ''}
                   onChange={(e) => setFormData({ ...formData, model_spec: e.target.value })}
                   className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-cream-300 bg-white outline-none"
@@ -475,7 +486,7 @@ export default function AddEditGiftModal({
                 placeholder="Product summary or key highlights..."
                 value={formData.description || ''}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 focus:bg-white outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
               />
             </div>
 
@@ -483,10 +494,10 @@ export default function AddEditGiftModal({
               <label className="text-xs font-semibold text-ink-900">Personal Note for Guests</label>
               <textarea
                 rows={2}
-                placeholder="e.g. I’ve loved this brand for years! Any shade is fine."
+                placeholder="e.g. Any color is fine, but oatmeal is my favorite!"
                 value={formData.personal_notes || ''}
                 onChange={(e) => setFormData({ ...formData, personal_notes: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 focus:bg-white outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
               />
             </div>
           </div>
@@ -501,7 +512,7 @@ export default function AddEditGiftModal({
                 max="99"
                 value={formData.quantity_desired}
                 onChange={(e) => setFormData({ ...formData, quantity_desired: parseInt(e.target.value, 10) || 1 })}
-                className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 focus:bg-white outline-none"
+                className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
               />
             </div>
 
@@ -511,7 +522,7 @@ export default function AddEditGiftModal({
                 type="date"
                 value={formData.deadline || ''}
                 onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 focus:bg-white outline-none"
+                className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
               />
             </div>
           </div>
@@ -528,7 +539,7 @@ export default function AddEditGiftModal({
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-1.5 disabled:opacity-50"
+              className="px-6 py-2.5 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-1.5 disabled:opacity-50"
             >
               {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{initialData ? 'Save Changes' : 'Add to Wishlist ♡'}</span>

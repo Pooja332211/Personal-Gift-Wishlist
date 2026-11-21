@@ -5,8 +5,8 @@
 @tailwind utilities;
 
 :root {
-  --background: #FAF8F5;
-  --foreground: #2A221E;
+  --background: #FAF8F4;
+  --foreground: #251D18;
 }
 
 body {
@@ -23,21 +23,28 @@ h1, h2, h3, .font-serif {
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #FAF8F5;
+  background: #FAF8F4;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D5C8BD;
+  background: #D8CDC0;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #BFAEA1;
+  background: #B8A999;
 }
 
 /* Delicate subtle transitions */
 .smooth-transition {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Generous touch targets for mobile */
+@media (max-width: 640px) {
+  button, a {
+    min-height: 40px;
+  }
 }

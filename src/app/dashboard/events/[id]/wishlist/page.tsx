@@ -23,8 +23,7 @@ import {
   Clock,
   Loader2,
   ArrowLeft,
-  Tag,
-  RefreshCw,
+  Coins,
 } from 'lucide-react';
 
 export default function WishlistBuilderPage() {
@@ -108,8 +107,8 @@ export default function WishlistBuilderPage() {
     }
   };
 
-  // Seed demo items
-  const handleSeedDemo = async () => {
+  // Seed inspiration template items
+  const handleSeedInspiration = async () => {
     setSeeding(true);
     try {
       const res = await fetch(`/api/events/${eventId}/seed-demo`, { method: 'POST' });
@@ -117,22 +116,22 @@ export default function WishlistBuilderPage() {
         await fetchData();
       }
     } catch (err) {
-      alert('Failed to add demo gifts');
+      alert('Failed to add inspiration gifts');
     } finally {
       setSeeding(false);
     }
   };
 
-  // Delete all demo items
-  const handleDeleteDemo = async () => {
-    if (!confirm('Are you sure you want to remove all demo gifts from this event?')) return;
+  // Delete all template items
+  const handleDeleteTemplates = async () => {
+    if (!confirm('Are you sure you want to remove starter template gifts from this event?')) return;
     try {
       const res = await fetch(`/api/events/${eventId}/seed-demo`, { method: 'DELETE' });
       if (res.ok) {
         await fetchData();
       }
     } catch (err) {
-      alert('Failed to remove demo gifts');
+      alert('Failed to remove template gifts');
     }
   };
 
@@ -141,7 +140,7 @@ export default function WishlistBuilderPage() {
       <div className="min-h-screen bg-cream-100 flex flex-col">
         <Navbar />
         <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-rose-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-coral-500" />
         </div>
       </div>
     );
@@ -149,6 +148,7 @@ export default function WishlistBuilderPage() {
 
   const hasDemoItems = items.some((i) => i.is_demo === 1);
   const totalReserved = items.filter((i) => (i.quantity_reserved || 0) >= (i.quantity_desired || 1)).length;
+  const eventCurrency = event?.currency || 'USD';
 
   return (
     <div className="min-h-screen bg-cream-100 flex flex-col">
@@ -176,17 +176,21 @@ export default function WishlistBuilderPage() {
                 />
               )}
               <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs uppercase tracking-widest text-rose-500 font-semibold">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs uppercase tracking-widest text-coral-600 font-semibold">
                     {event?.event_type} Registry
                   </span>
-                  <span className="text-xs text-taupe-500">•</span>
+                  <span className="text-xs text-taupe-400">•</span>
                   <span className="text-xs text-taupe-500 font-medium">
                     {new Date(event?.event_date).toLocaleDateString('en-US', {
                       month: 'short',
                       day: 'numeric',
                       year: 'numeric',
                     })}
+                  </span>
+                  <span className="text-xs text-taupe-400">•</span>
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-butter-100 text-butter-700 border border-butter-200">
+                    {eventCurrency}
                   </span>
                 </div>
                 <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink-950">
@@ -205,7 +209,7 @@ export default function WishlistBuilderPage() {
                   setEditingItem(null);
                   setAddGiftModalOpen(true);
                 }}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add a Gift ♡</span>
@@ -215,7 +219,7 @@ export default function WishlistBuilderPage() {
                 onClick={() => setShareModalOpen(true)}
                 className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-cream-100 hover:bg-cream-200 text-ink-900 border border-cream-300 text-xs font-semibold shadow-delicate transition-all"
               >
-                <Share2 className="w-4 h-4 text-rose-500" />
+                <Share2 className="w-4 h-4 text-coral-500" />
                 <span>Share Link</span>
               </button>
 
@@ -232,31 +236,31 @@ export default function WishlistBuilderPage() {
           </div>
         </div>
 
-        {/* Surprise Privacy Banner */}
-        <div className="bg-blush-50/70 border border-blush-200/80 rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3 text-xs text-taupe-700">
+        {/* Surprise Privacy Banner & Template Ideas */}
+        <div className="bg-peach-50/70 border border-peach-200/80 rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3 text-xs text-taupe-700">
           <div className="flex items-center gap-2.5">
-            <Lock className="w-4 h-4 text-rose-500 shrink-0" />
+            <Lock className="w-4 h-4 text-coral-500 shrink-0" />
             <span>
-              <strong>Surprise preservation active:</strong> You can see if an item is reserved, but guest names, messages, and who purchased what will remain hidden until your celebration!
+              <strong>Surprise preservation active:</strong> You can see that an item is reserved, but guest identities, emails, and surprise messages will remain strictly hidden until your celebration!
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             {!hasDemoItems ? (
               <button
-                onClick={handleSeedDemo}
+                onClick={handleSeedInspiration}
                 disabled={seeding}
-                className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 bg-white border border-blush-200 px-3 py-1.5 rounded-full shadow-delicate transition-colors flex items-center gap-1"
+                className="text-[11px] font-semibold text-coral-600 hover:text-coral-700 bg-white border border-peach-200 px-3 py-1.5 rounded-full shadow-delicate transition-colors flex items-center gap-1"
               >
-                <Sparkles className="w-3 h-3 text-rose-500" />
-                <span>{seeding ? 'Adding...' : 'Load Sample Gifts for Pooja'}</span>
+                <Sparkles className="w-3 h-3 text-coral-500" />
+                <span>{seeding ? 'Adding...' : 'Load Gift Inspiration Ideas'}</span>
               </button>
             ) : (
               <button
-                onClick={handleDeleteDemo}
-                className="text-[11px] font-semibold text-taupe-600 hover:text-rose-600 bg-white border border-cream-300 px-3 py-1.5 rounded-full transition-colors"
+                onClick={handleDeleteTemplates}
+                className="text-[11px] font-semibold text-taupe-600 hover:text-coral-600 bg-white border border-cream-300 px-3 py-1.5 rounded-full transition-colors"
               >
-                Remove Demo Gifts
+                Remove Template Gifts
               </button>
             )}
           </div>
@@ -265,13 +269,13 @@ export default function WishlistBuilderPage() {
         {/* Wishlist Items Grid */}
         {items.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 border border-cream-300 text-center space-y-4 max-w-md mx-auto my-6">
-            <div className="w-16 h-16 rounded-full bg-blush-100 text-rose-500 mx-auto flex items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-peach-100 text-coral-500 mx-auto flex items-center justify-center">
               <Gift className="w-8 h-8" />
             </div>
             <div className="space-y-1">
               <h3 className="font-serif text-2xl font-bold text-ink-900">Your wishlist is empty</h3>
               <p className="text-sm text-taupe-600">
-                Start adding items you love, or click below to populate sample gifts.
+                Start adding items you love, or click below to load starter ideas.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -280,16 +284,16 @@ export default function WishlistBuilderPage() {
                   setEditingItem(null);
                   setAddGiftModalOpen(true);
                 }}
-                className="w-full sm:w-auto px-6 py-3 rounded-full bg-rose-500 text-white text-xs font-semibold shadow-soft"
+                className="w-full sm:w-auto px-6 py-3 rounded-full bg-coral-500 text-white text-xs font-semibold shadow-soft"
               >
                 Add My First Gift
               </button>
               <button
-                onClick={handleSeedDemo}
+                onClick={handleSeedInspiration}
                 disabled={seeding}
                 className="w-full sm:w-auto px-5 py-3 rounded-full bg-cream-100 border border-cream-300 text-ink-900 text-xs font-semibold"
               >
-                Load Sample Gifts
+                Load Starter Ideas
               </button>
             </div>
           </div>
@@ -302,7 +306,7 @@ export default function WishlistBuilderPage() {
                 <div
                   key={item.id}
                   className={`bg-white rounded-3xl border border-cream-300 overflow-hidden shadow-delicate hover:shadow-soft transition-all flex flex-col justify-between ${
-                    isReserved ? 'bg-cream-50/70 border-blush-200' : ''
+                    isReserved ? 'bg-cream-50/70 border-peach-200' : ''
                   }`}
                 >
                   <div>
@@ -326,9 +330,9 @@ export default function WishlistBuilderPage() {
                         <span
                           className={`text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-delicate ${
                             item.priority === 'Must have'
-                              ? 'bg-rose-500 text-white'
+                              ? 'bg-coral-500 text-white'
                               : item.priority === 'Would love'
-                              ? 'bg-blush-100 text-rose-700 border border-blush-300'
+                              ? 'bg-peach-100 text-coral-700 border border-peach-300'
                               : 'bg-white/90 backdrop-blur-sm text-taupe-700 border border-cream-300'
                           }`}
                         >
@@ -336,11 +340,11 @@ export default function WishlistBuilderPage() {
                         </span>
                       </div>
 
-                      {/* Demo badge if demo */}
+                      {/* Template badge */}
                       {item.is_demo === 1 && (
                         <div className="absolute top-3 right-3">
                           <span className="text-[9px] font-semibold uppercase px-2 py-0.5 rounded-md bg-taupe-700 text-white shadow-delicate">
-                            Demo Gift
+                            Inspiration Idea
                           </span>
                         </div>
                       )}
@@ -349,8 +353,8 @@ export default function WishlistBuilderPage() {
                       {isReserved && (
                         <div className="absolute inset-0 bg-ink-950/25 backdrop-blur-[1px] flex items-center justify-center">
                           <div className="bg-white/95 px-4 py-2 rounded-2xl shadow-soft-lg border border-cream-300 text-center">
-                            <span className="text-xs font-bold text-rose-600 flex items-center gap-1.5">
-                              <CheckCircle2 className="w-4 h-4 text-rose-500" />
+                            <span className="text-xs font-bold text-coral-600 flex items-center gap-1.5">
+                              <CheckCircle2 className="w-4 h-4 text-coral-500" />
                               <span>Reserved by a guest ♡</span>
                             </span>
                             <span className="text-[10px] text-taupe-500 block mt-0.5">
@@ -365,7 +369,7 @@ export default function WishlistBuilderPage() {
                     <div className="p-5 space-y-3">
                       <div>
                         {item.brand && (
-                          <span className="text-[10px] uppercase font-bold tracking-wider text-rose-500 block truncate">
+                          <span className="text-[10px] uppercase font-bold tracking-wider text-coral-500 block truncate">
                             {item.brand}
                           </span>
                         )}
@@ -373,8 +377,8 @@ export default function WishlistBuilderPage() {
                           {item.title}
                         </h3>
                         {item.price && (
-                          <p className="text-sm font-bold text-ink-950 mt-1">
-                            {item.currency || 'USD'} ${item.price}
+                          <p className="text-sm font-semibold text-taupe-600 mt-1">
+                            Est. {item.currency || eventCurrency} {item.price}
                           </p>
                         )}
                       </div>
@@ -412,7 +416,6 @@ export default function WishlistBuilderPage() {
 
                   {/* Actions & Reordering */}
                   <div className="p-4 pt-2 border-t border-cream-200/80 flex items-center justify-between gap-2">
-                    {/* Reorder buttons */}
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => handleMove(index, 'up')}
@@ -432,7 +435,6 @@ export default function WishlistBuilderPage() {
                       </button>
                     </div>
 
-                    {/* Edit & Delete buttons */}
                     <div className="flex items-center gap-2">
                       {item.product_url && (
                         <a
@@ -459,7 +461,7 @@ export default function WishlistBuilderPage() {
 
                       <button
                         onClick={() => handleDeleteItem(item.id, item.title)}
-                        className="p-2 rounded-lg border border-cream-300 hover:bg-rose-50 text-taupe-400 hover:text-rose-600 transition-colors"
+                        className="p-2 rounded-lg border border-cream-300 hover:bg-coral-50 text-taupe-400 hover:text-coral-600 transition-colors"
                         title="Delete gift"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

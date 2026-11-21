@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    serverComponentsExternalPackages: ['node:sqlite', 'bcryptjs'],
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '**' },

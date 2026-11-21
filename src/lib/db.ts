@@ -1,7 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import path from 'path';
 import fs from 'fs';
-import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -49,6 +48,7 @@ function initSchema(db: DatabaseSync) {
       description TEXT,
       cover_image TEXT,
       welcome_message TEXT,
+      currency TEXT DEFAULT 'USD',
       is_public INTEGER DEFAULT 1,
       is_archived INTEGER DEFAULT 0,
       created_at TEXT NOT NULL,
@@ -126,229 +126,93 @@ function initSchema(db: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_reservations_token ON gift_reservations(cancellation_token);
     CREATE INDEX IF NOT EXISTS idx_bucket_user ON bucket_list_items(user_id);
   `);
-
-  // Seed default Pooja user if not already exists
-  seedInitialData(db);
 }
 
-function seedInitialData(db: DatabaseSync) {
-  const existingUser = db.prepare('SELECT id FROM users WHERE email = ?').get('pooja@giftwish.app');
-  if (existingUser) return;
-
-  const now = new Date().toISOString();
-  const userId = 'usr_pooja_default_01';
-  // Password default: 'giftwish2026' or 'pooja123'
-  const passwordHash = bcrypt.hashSync('pooja123', 10);
-
-  db.prepare(`
-    INSERT INTO users (id, name, email, password_hash, avatar_url, birthday, currency, location, bio, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    userId,
-    'Pooja',
-    'pooja@giftwish.app',
-    passwordHash,
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
-    '1998-10-18',
-    'USD',
-    'San Francisco & Mumbai',
-    'Living life with intention and warmth. Lover of warm chai, vintage books, timeless perfumes, and gathering with people I adore.',
-    now,
-    now
-  );
-
-  // Seed demo events
-  const birthdayEventId = 'evt_pooja_birthday_01';
-  const birthdayDate = new Date();
-  birthdayDate.setDate(birthdayDate.getDate() + 45); // 45 days in future
-
-  db.prepare(`
-    INSERT INTO events (id, user_id, title, slug, event_type, event_date, location, description, cover_image, welcome_message, is_public, is_archived, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)
-  `).run(
-    birthdayEventId,
-    userId,
-    "Pooja's Birthday Celebration",
-    'pooja-birthday',
-    'Birthday',
-    birthdayDate.toISOString().split('T')[0],
-    'The Garden Terrace',
-    'Celebrating another year around the sun with my favorite people.',
-    'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1200&q=80',
-    'Thank you for celebrating with me! If you are thinking of getting me a gift, I have made a little wishlist of things I would genuinely love and cherish. Please choose whatever feels comfortable within your budget ♡',
-    now,
-    now
-  );
-
-  const engagementEventId = 'evt_pooja_engagement_02';
-  const engagementDate = new Date();
-  engagementDate.setDate(engagementDate.getDate() + 110);
-
-  db.prepare(`
-    INSERT INTO events (id, user_id, title, slug, event_type, event_date, location, description, cover_image, welcome_message, is_public, is_archived, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)
-  `).run(
-    engagementEventId,
-    userId,
-    "Pooja's Engagement Registry",
-    'pooja-engagement',
-    'Engagement',
-    engagementDate.toISOString().split('T')[0],
-    'Rosewood Hall',
-    'A special celebration of love, new beginnings, and future adventures together.',
-    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80',
-    'We are so thrilled to share our engagement with you! Having you in our lives is the greatest blessing. If you wish to gift us something for our new chapter, here are a few ideas we love.',
-    now,
-    now
-  );
-
-  // Seed sample gifts for Pooja's Birthday
-  const sampleGifts = [
+/**
+ * Universal inspiration starter gifts.
+ * Can be loaded by ANY authenticated user for their event.
+ * Inherits the user's preferred currency without any hardcoded names.
+ */
+export function seedInspirationGifts(db: DatabaseSync, eventId: string, userId: string, currency: string = 'USD') {
+  const inspirationTemplates = [
     {
-      id: 'gift_perfume_01',
-      eventId: birthdayEventId,
-      title: 'Maison Margiela REPLICA — Coffee Break Eau de Toilette',
-      imageUrl: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80',
-      productUrl: 'https://www.maisonmargiela-fragrances.us/en/product/replica-coffee-break',
-      brand: 'Maison Margiela',
-      description: 'A comforting blend of warm roasted coffee, fresh lavender, and tender milk mousse.',
-      price: 165,
-      currency: 'USD',
-      category: 'Beauty & Perfume',
-      colorPreference: 'Clear glass bottle',
-      sizePreference: '100 ml',
-      scentOrFlavor: 'Coffee & Lavender / Warm Gourmand',
-      personalNotes: 'This has been on my wishlist for months! Perfect for cozy evenings.',
+      title: 'Artisanal Ceramic Teapot & Matching Cups',
+      imageUrl: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80',
+      productUrl: 'https://example.com/teapot-set',
+      brand: 'Ceramic Studio',
+      description: 'Handcrafted stoneware teapot with natural wood handle and two matching tea cups.',
+      price: 85,
+      category: 'Home & Decor',
+      colorPreference: 'Oatmeal or Speckled Cream',
+      sizePreference: '650 ml',
+      personalNotes: 'Would love this for quiet morning tea rituals and gatherings with friends.',
       priority: 'Must have',
-      quantityDesired: 1,
-      sortOrder: 1,
     },
     {
-      id: 'gift_bag_02',
-      eventId: birthdayEventId,
-      title: 'Polène Numéro Un Nano Leather Bag',
+      title: 'Botanical Amber & Vanilla Scented Candle',
+      imageUrl: 'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=800&q=80',
+      productUrl: 'https://example.com/botanical-candle',
+      brand: 'Apothecary Home',
+      description: '100% natural soy wax candle infused with essential oils of warm amber and Madagascar vanilla.',
+      price: 48,
+      category: 'Home & Decor',
+      colorPreference: 'Amber glass jar',
+      scentOrFlavor: 'Warm Amber & Vanilla',
+      personalNotes: 'A cozy evening staple that fills the room with calm.',
+      priority: 'Would love',
+    },
+    {
+      title: 'Classic Laminated Leather Crossbody Bag',
       imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80',
-      productUrl: 'https://eng.polene-paris.com/products/numero-un-nano-taupe-graine',
-      brand: 'Polène Paris',
-      description: 'Handcrafted in Spain with certified Italian textured calf leather in a soft neutral taupe.',
-      price: 380,
-      currency: 'USD',
+      productUrl: 'https://example.com/crossbody-bag',
+      brand: 'Atelier Goods',
+      description: 'Durable structured crossbody bag crafted with grain calfskin leather and brass hardware.',
+      price: 240,
       category: 'Bags & Accessories',
-      colorPreference: 'Taupe or Textured Chalk',
-      sizePreference: 'Nano',
-      personalNotes: 'Classic, durable, and goes with every outfit!',
+      colorPreference: 'Taupe or Warm Camel',
+      sizePreference: 'Medium',
+      personalNotes: 'A timeless everyday essential that matches everything.',
       priority: 'Must have',
-      quantityDesired: 1,
-      sortOrder: 2,
     },
     {
-      id: 'gift_jewellery_03',
-      eventId: birthdayEventId,
-      title: 'Mejuri Croissant Dôme Hoop Earrings in 14k Gold',
+      title: 'Solid 14k Gold Everyday Huggie Hoops',
       imageUrl: 'https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=800&q=80',
-      productUrl: 'https://mejuri.com/shop/products/croissant-dome-hoops',
-      brand: 'Mejuri',
-      description: 'Solid 14k yellow gold statement hoops inspired by French pastry texture. Tarnish-free.',
-      price: 198,
-      currency: 'USD',
+      productUrl: 'https://example.com/gold-hoops',
+      brand: 'Fine Jewellery',
+      description: 'Solid 14k yellow gold lightweight hoops suitable for daily wear. Hypoallergenic.',
+      price: 175,
       category: 'Jewellery',
       colorPreference: '14k Yellow Gold',
-      sizePreference: 'Medium (18mm)',
-      personalNotes: 'Everyday staple jewellery that never loses its shine.',
+      sizePreference: '16mm',
+      personalNotes: 'Minimalist and comfortable enough to wear every day.',
       priority: 'Would love',
-      quantityDesired: 1,
-      sortOrder: 3,
     },
     {
-      id: 'gift_skincare_04',
-      eventId: birthdayEventId,
-      title: 'Drunk Elephant Protini Polypeptide Peptide Moisturizer',
-      imageUrl: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80',
-      productUrl: 'https://www.sephora.com/product/protini-tm-polypeptide-cream-P428660',
-      brand: 'Drunk Elephant',
-      description: 'Silky water-gel moisturizer packed with signal peptides, amino acids, and pygmy waterlily.',
-      price: 68,
-      currency: 'USD',
-      category: 'Beauty & Perfume',
-      colorPreference: 'Classic Teal Jar',
-      sizePreference: '50 ml / 1.69 fl oz',
-      personalNotes: 'My holy grail winter moisturizer.',
-      priority: 'Would love',
-      quantityDesired: 1,
-      sortOrder: 4,
-    },
-    {
-      id: 'gift_book_05',
-      eventId: birthdayEventId,
-      title: 'Kinfolk Islands — Hardcover Travel & Lifestyle Book',
+      title: 'Hardcover Architectural & Travel Photography Book',
       imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80',
-      productUrl: 'https://kinfolk.com/shop/kinfolk-islands/',
-      brand: 'Artisan Books',
-      description: 'An exploration of islands around the world, from quiet Greek shores to rugged Norwegian coasts.',
-      price: 45,
-      currency: 'USD',
+      productUrl: 'https://example.com/travel-book',
+      brand: 'Chronicle Books',
+      description: 'Inspiring visual collection of coastal retreats and architectural sanctuaries across the world.',
+      price: 42,
       category: 'Books',
-      colorPreference: 'Linen Bound',
-      sizePreference: 'Hardcover',
-      personalNotes: 'Would look lovely on the coffee table and inspires future adventures.',
+      sizePreference: 'Hardcover Coffee Table Edition',
+      personalNotes: 'For peaceful reading afternoons and travel inspiration.',
       priority: 'Just an idea',
-      quantityDesired: 1,
-      sortOrder: 5,
     },
     {
-      id: 'gift_decor_06',
-      eventId: birthdayEventId,
-      title: 'Handcrafted Ceramic Stoneware Teapot & Cups Set',
-      imageUrl: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80',
-      productUrl: 'https://www.etsy.com',
-      brand: 'Artisan Studio',
-      description: 'Minimalist matte oatmeal glaze teapot with brass handle and matching cups.',
-      price: 92,
-      currency: 'USD',
-      category: 'Home & Decor',
-      colorPreference: 'Speckled Oatmeal / Warm Cream',
-      sizePreference: '650 ml teapot',
-      personalNotes: 'For quiet morning tea rituals and chai with friends.',
-      priority: 'Would love',
-      quantityDesired: 1,
-      sortOrder: 6,
-    },
-    {
-      id: 'gift_experience_07',
-      eventId: birthdayEventId,
-      title: 'Afternoon High Tea at The Orangery',
-      imageUrl: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
-      productUrl: 'https://giftwish.app',
-      brand: 'Experience',
-      description: 'A relaxing afternoon tea voucher with warm scones, clotted cream, delicate pastries, and rose tea.',
-      price: 85,
-      currency: 'USD',
+      title: 'Weekend Cooking Class & Wine Pairing Voucher',
+      imageUrl: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80',
+      productUrl: 'https://example.com/cooking-class',
+      brand: 'Culinary Experience',
+      description: 'A shared hands-on cooking experience exploring fresh Mediterranean cuisine and wine pairings.',
+      price: 120,
       category: 'Experiences',
-      personalNotes: 'I would love to go together or with a friend! Memories over things.',
+      personalNotes: 'Experiences and memories are the gifts I cherish most!',
       priority: 'Would love',
-      quantityDesired: 1,
-      sortOrder: 7,
     },
-    {
-      id: 'gift_tech_08',
-      eventId: birthdayEventId,
-      title: 'Fujifilm Instax Mini Evo Hybrid Instant Camera',
-      imageUrl: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=800&q=80',
-      productUrl: 'https://www.fujifilm.com',
-      brand: 'Fujifilm',
-      description: 'Hybrid digital/analog camera with 10 lens effects, 10 film effects, and Bluetooth photo printing.',
-      price: 199,
-      currency: 'USD',
-      category: 'Technology',
-      colorPreference: 'Brown / Silver Vintage Edition',
-      modelSpec: 'Instax Mini Evo',
-      personalNotes: 'To capture candid memories on our trips and family dinners.',
-      priority: 'Must have',
-      quantityDesired: 1,
-      sortOrder: 8,
-    }
   ];
 
+  const now = new Date().toISOString();
   const insertGift = db.prepare(`
     INSERT INTO wishlist_items (
       id, event_id, user_id, title, image_url, product_url, brand, description,
@@ -356,109 +220,40 @@ function seedInitialData(db: DatabaseSync) {
       scent_or_flavor, personal_notes, priority, quantity_desired, quantity_reserved,
       sort_order, is_demo, created_at, updated_at
     ) VALUES (
-      ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 1, ?, ?
+      ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, 1, ?, ?
     )
   `);
 
-  for (const gift of sampleGifts) {
-    insertGift.run(
-      gift.id,
-      gift.eventId,
-      userId,
-      gift.title,
-      gift.imageUrl,
-      gift.productUrl,
-      gift.brand,
-      gift.description,
-      gift.price,
-      gift.currency,
-      gift.category,
-      gift.colorPreference || null,
-      gift.sizePreference || null,
-      gift.modelSpec || null,
-      gift.scentOrFlavor || null,
-      gift.personalNotes,
-      gift.priority,
-      gift.quantityDesired,
-      gift.sortOrder,
-      now,
-      now
-    );
-  }
-
-  // Pre-reserve one gift as a realistic demo test to verify reservation state
-  const testReservationId = 'res_demo_sample_01';
-  const testToken = crypto.randomUUID();
-  db.prepare(`
-    INSERT INTO gift_reservations (id, item_id, event_id, guest_name, guest_email, personal_message, cancellation_token, status, reserved_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, 'reserved', ?)
-  `).run(
-    testReservationId,
-    'gift_decor_06',
-    birthdayEventId,
-    'A loving friend',
-    'guest@example.com',
-    'Cannot wait to celebrate with you, Pooja! Hope you enjoy your morning tea in this ♡',
-    testToken,
-    now
-  );
-
-  db.prepare('UPDATE wishlist_items SET quantity_reserved = 1 WHERE id = ?').run('gift_decor_06');
-
-  // Seed sample personal bucket list items
-  const sampleBucketList = [
-    {
-      id: 'bucket_01',
-      title: 'Stay in a traditional Ryokan in Kyoto during cherry blossom season',
-      imageUrl: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80',
-      description: 'Experience an authentic Japanese onsen, kaiseki multi-course dinner, and morning bamboo grove walks.',
-      link: 'https://www.japan.travel',
-      category: 'Travel',
-      estimatedCost: 3500,
-      currency: 'USD',
-      status: 'Dreaming about it',
-    },
-    {
-      id: 'bucket_02',
-      title: 'Take a masterclass in French artisanal pastry baking in Paris',
-      imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80',
-      description: 'Learn the true secrets behind laminated dough, flaky butter croissants, and delicate cannelés.',
-      link: 'https://www.cordonbleu.edu/paris',
-      category: 'Courses',
-      estimatedCost: 800,
-      currency: 'USD',
-      status: 'Planning',
-    },
-    {
-      id: 'bucket_03',
-      title: 'Host an intimate candlelit courtyard dinner party with live acoustic music',
-      imageUrl: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=800&q=80',
-      description: 'Long rustic wooden table, linen runners, fairy lights, warm sourdough, and stories under the stars.',
-      link: '',
-      category: 'Experiences',
-      estimatedCost: 650,
-      currency: 'USD',
-      status: 'In progress',
-    },
-    {
-      id: 'bucket_04',
-      title: 'Build a personalized home library nook with floor-to-ceiling wooden bookshelves',
-      imageUrl: 'https://images.unsplash.com/photo-1507842229458-7c4a1795c477?auto=format&fit=crop&w=800&q=80',
-      description: 'A quiet haven with a velvet armchair, brass reading lamp, and hundreds of curated paperbacks.',
-      link: '',
-      category: 'Things to Buy',
-      estimatedCost: 1800,
-      currency: 'USD',
-      status: 'Planning',
-    }
-  ];
-
-  const insertBucket = db.prepare(`
-    INSERT INTO bucket_list_items (id, user_id, title, image_url, description, link, category, estimated_cost, currency, status, is_shared, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
-  `);
-
-  for (const b of sampleBucketList) {
-    insertBucket.run(b.id, userId, b.title, b.imageUrl, b.description, b.link, b.category, b.estimatedCost, b.currency, b.status, now, now);
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    inspirationTemplates.forEach((gift, index) => {
+      const id = 'gift_insp_' + crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+      insertGift.run(
+        id,
+        eventId,
+        userId,
+        gift.title,
+        gift.imageUrl,
+        gift.productUrl,
+        gift.brand,
+        gift.description,
+        gift.price,
+        currency,
+        gift.category,
+        gift.colorPreference || null,
+        gift.sizePreference || null,
+        null,
+        gift.scentOrFlavor || null,
+        gift.personalNotes,
+        gift.priority,
+        index + 1,
+        now,
+        now
+      );
+    });
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
   }
 }

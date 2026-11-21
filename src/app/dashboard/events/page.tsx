@@ -75,7 +75,7 @@ export default function EventsPage() {
 
           <a
             href="/dashboard/events/new"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>Create New Event</span>
@@ -84,20 +84,20 @@ export default function EventsPage() {
 
         {loading ? (
           <div className="py-20 flex justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-rose-500" />
+            <Loader2 className="w-8 h-8 animate-spin text-coral-500" />
           </div>
         ) : events.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 border border-cream-300 text-center space-y-4 max-w-lg mx-auto">
-            <div className="w-16 h-16 rounded-full bg-blush-100 text-rose-500 mx-auto flex items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-peach-100 text-coral-500 mx-auto flex items-center justify-center">
               <Calendar className="w-8 h-8" />
             </div>
             <h3 className="font-serif text-2xl font-bold text-ink-900">No events yet</h3>
             <p className="text-sm text-taupe-600">
-              Start by creating an event for your birthday, wedding, or housewarming.
+              Start by creating an event for your birthday, wedding, or celebration.
             </p>
             <a
               href="/dashboard/events/new"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-rose-500 text-white text-xs font-semibold shadow-soft"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-coral-500 text-white text-xs font-semibold shadow-soft"
             >
               <Plus className="w-4 h-4" />
               <span>Create Event</span>
@@ -121,7 +121,7 @@ export default function EventsPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
                   
                   <div className="absolute top-3 left-3">
-                    <span className="text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-ink-900 shadow-delicate">
+                    <span className="text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-ink-900 shadow-delicate">
                       {event.event_type}
                     </span>
                   </div>
@@ -151,9 +151,9 @@ export default function EventsPage() {
                         {event.total_items || 0}
                       </span>
                     </div>
-                    <div className="p-2.5 bg-blush-50 rounded-xl border border-blush-200">
-                      <span className="text-[10px] text-rose-600 uppercase block">Reserved</span>
-                      <span className="font-serif text-xl font-bold text-rose-600">
+                    <div className="p-2.5 bg-peach-50 rounded-xl border border-peach-200">
+                      <span className="text-[10px] text-coral-600 uppercase block">Reserved</span>
+                      <span className="font-serif text-xl font-bold text-coral-600">
                         {event.total_reserved_count || 0}
                       </span>
                     </div>
@@ -172,7 +172,7 @@ export default function EventsPage() {
                         onClick={() => setShareEvent(event)}
                         className="flex-1 py-2 px-3 rounded-xl border border-cream-300 hover:bg-cream-100 text-ink-900 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
                       >
-                        <Share2 className="w-3.5 h-3.5 text-rose-500" />
+                        <Share2 className="w-3.5 h-3.5 text-coral-500" />
                         <span>Share</span>
                       </button>
 
@@ -196,7 +196,7 @@ export default function EventsPage() {
 
                       <button
                         onClick={() => handleDeleteEvent(event.id, event.title)}
-                        className="p-2 rounded-xl border border-cream-300 hover:bg-rose-50 text-taupe-400 hover:text-rose-600 transition-colors"
+                        className="p-2 rounded-xl border border-cream-300 hover:bg-coral-50 text-taupe-400 hover:text-coral-600 transition-colors"
                         title="Delete event"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

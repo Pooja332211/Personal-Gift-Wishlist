@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const data = await req.json();
-    const { title, event_type, event_date, location, description, cover_image, welcome_message, is_public } = data;
+    const { title, event_type, event_date, location, description, cover_image, welcome_message, currency, is_public } = data;
 
     if (!title || !event_type || !event_date) {
       return NextResponse.json({ error: 'Title, event type, and date are required' }, { status: 400 });
@@ -69,10 +69,11 @@ export async function POST(req: NextRequest) {
 
     const defaultCover = cover_image || 'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1200&q=80';
     const defaultWelcome = welcome_message || `Thank you for celebrating with me! If you're thinking of getting me a gift, I've made a little wishlist of things I would genuinely love. Please choose whatever feels comfortable within your budget ♡`;
+    const eventCurrency = currency || user.currency || 'USD';
 
     db.prepare(`
-      INSERT INTO events (id, user_id, title, slug, event_type, event_date, location, description, cover_image, welcome_message, is_public, is_archived, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+      INSERT INTO events (id, user_id, title, slug, event_type, event_date, location, description, cover_image, welcome_message, currency, is_public, is_archived, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
     `).run(
       id,
       user.id,
@@ -84,6 +85,7 @@ export async function POST(req: NextRequest) {
       description?.trim() || null,
       defaultCover,
       defaultWelcome,
+      eventCurrency,
       is_public !== undefined ? (is_public ? 1 : 0) : 1,
       now,
       now

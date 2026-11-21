@@ -12,7 +12,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   const { id: eventId } = params;
   const db = getDb();
 
-  const event = db.prepare('SELECT id, user_id FROM events WHERE id = ?').get(eventId) as any;
+  const event = db.prepare('SELECT id, user_id, currency FROM events WHERE id = ?').get(eventId) as any;
   if (!event || event.user_id !== user.id) {
     return NextResponse.json({ error: 'Event not found or unauthorized' }, { status: 404 });
   }
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const { id: eventId } = params;
   const db = getDb();
 
-  const event = db.prepare('SELECT id, user_id FROM events WHERE id = ?').get(eventId) as any;
+  const event = db.prepare('SELECT id, user_id, currency FROM events WHERE id = ?').get(eventId) as any;
   if (!event || event.user_id !== user.id) {
     return NextResponse.json({ error: 'Event not found or unauthorized' }, { status: 404 });
   }
@@ -102,7 +102,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       brand?.trim() || null,
       description?.trim() || null,
       price ? parseFloat(price) : null,
-      currency || 'USD',
+      currency || event.currency || user.currency || 'USD',
       min_budget ? parseFloat(min_budget) : null,
       max_budget ? parseFloat(max_budget) : null,
       category || 'Other',

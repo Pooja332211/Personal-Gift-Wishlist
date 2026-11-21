@@ -19,6 +19,7 @@ interface ReserveGiftModalProps {
     size_preference?: string;
     model_spec?: string;
     scent_or_flavor?: string;
+    personal_notes?: string;
   };
   ownerName: string;
 }
@@ -62,13 +63,12 @@ export default function ReserveGiftModal({
         setError(data.error || 'Failed to reserve gift. Please try another item.');
       } else {
         setReservedSuccess(data);
-        // Trigger celebratory confetti
         try {
           confetti({
-            particleCount: 75,
-            spread: 60,
+            particleCount: 65,
+            spread: 55,
             origin: { y: 0.65 },
-            colors: ['#BD7165', '#D58E7D', '#EFC9BD', '#F7DFD4'],
+            colors: ['#DE6451', '#489B77', '#7E66B8', '#DC7E5A', '#CCA025'],
           });
         } catch {}
         onSuccess();
@@ -90,6 +90,8 @@ export default function ReserveGiftModal({
     setTimeout(() => setCopiedToken(false), 2500);
   };
 
+  const safeOwner = ownerName || 'the host';
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-950/45 backdrop-blur-sm overflow-y-auto">
       <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-soft-xl border border-cream-300 relative my-6">
@@ -103,20 +105,20 @@ export default function ReserveGiftModal({
         {!reservedSuccess ? (
           <div>
             <div className="space-y-1 mb-6 text-center">
-              <div className="w-12 h-12 rounded-full bg-blush-100 border border-blush-300 text-rose-500 mx-auto flex items-center justify-center mb-3">
-                <Heart className="w-6 h-6 fill-rose-500/20 text-rose-500" />
+              <div className="w-12 h-12 rounded-full bg-peach-100 border border-peach-200 text-coral-500 mx-auto flex items-center justify-center mb-3">
+                <Heart className="w-6 h-6 fill-coral-500/20 text-coral-500" />
               </div>
-              <span className="text-xs uppercase tracking-widest text-rose-500 font-semibold">
+              <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold">
                 Gift Reservation
               </span>
               <h3 className="font-serif text-2xl font-bold text-ink-900">I&apos;ll get this gift ♡</h3>
               <p className="text-sm text-taupe-600">
-                You&apos;re about to reserve this special item for {ownerName}.
+                You&apos;re about to reserve this gift for {safeOwner}.
               </p>
             </div>
 
-            {/* Item summary card */}
-            <div className="flex gap-4 items-center p-3.5 bg-cream-100/70 rounded-2xl border border-cream-300/80 mb-6">
+            {/* Item summary card - Focus on the gift, not loud price numbers */}
+            <div className="flex gap-4 items-center p-3.5 bg-cream-50 rounded-2xl border border-cream-200 mb-6">
               {item.image_url ? (
                 <img
                   src={item.image_url}
@@ -130,26 +132,26 @@ export default function ReserveGiftModal({
               )}
               <div className="flex-1 min-w-0">
                 {item.brand && (
-                  <span className="text-[10px] font-semibold tracking-wider uppercase text-rose-500 block truncate">
+                  <span className="text-[10px] font-semibold tracking-wider uppercase text-coral-500 block truncate">
                     {item.brand}
                   </span>
                 )}
                 <h4 className="font-serif font-bold text-ink-900 text-sm truncate">{item.title}</h4>
-                {item.price && (
-                  <p className="text-xs font-semibold text-taupe-600 mt-0.5">
-                    Est. {item.currency || 'USD'} ${item.price}
+                {(item.color_preference || item.size_preference || item.scent_or_flavor) && (
+                  <p className="text-[11px] text-taupe-600 mt-0.5 truncate">
+                    {[item.color_preference, item.size_preference, item.scent_or_flavor].filter(Boolean).join(' • ')}
                   </p>
                 )}
-                {(item.color_preference || item.size_preference) && (
-                  <p className="text-[11px] text-taupe-500 mt-0.5 truncate">
-                    {[item.color_preference, item.size_preference].filter(Boolean).join(' • ')}
+                {item.personal_notes && (
+                  <p className="text-[11px] text-taupe-500 italic mt-0.5 truncate">
+                    &quot;{item.personal_notes}&quot;
                   </p>
                 )}
               </div>
             </div>
 
             {error && (
-              <div className="p-3 mb-4 text-xs bg-rose-50 border border-rose-200 text-rose-700 rounded-xl">
+              <div className="p-3 mb-4 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-xl">
                 {error}
               </div>
             )}
@@ -161,10 +163,10 @@ export default function ReserveGiftModal({
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Maya or Uncle David"
+                  placeholder="e.g. Maya or Aunt Claire"
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
                 />
               </div>
 
@@ -177,7 +179,7 @@ export default function ReserveGiftModal({
                   placeholder="name@example.com"
                   value={guestEmail}
                   onChange={(e) => setGuestEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
                 />
               </div>
 
@@ -187,17 +189,17 @@ export default function ReserveGiftModal({
                 </label>
                 <textarea
                   rows={2}
-                  placeholder={`Write a sweet message for ${ownerName}...`}
+                  placeholder={`Write a thoughtful message for ${safeOwner}...`}
                   value={personalMessage}
                   onChange={(e) => setPersonalMessage(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 focus:bg-white outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
                 />
               </div>
 
-              <div className="p-3 bg-blush-50/70 border border-blush-200/80 rounded-xl flex items-start gap-2.5 text-xs text-taupe-700">
-                <ShieldCheck className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+              <div className="p-3 bg-mint-50/80 border border-mint-200/80 rounded-xl flex items-start gap-2.5 text-xs text-taupe-700">
+                <ShieldCheck className="w-4 h-4 text-mint-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Surprise protected:</strong> {ownerName} will only see that this gift is reserved, but will <em>not</em> see who reserved it until the celebration!
+                  <strong>Surprise protected:</strong> {safeOwner} will see this gift is reserved, but will <em>not</em> see your identity or message until the celebration!
                 </span>
               </div>
 
@@ -212,7 +214,7 @@ export default function ReserveGiftModal({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-6 py-2.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Confirm Reservation ♡</span>
@@ -223,7 +225,7 @@ export default function ReserveGiftModal({
         ) : (
           /* Success Screen */
           <div className="text-center space-y-6 py-2">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-600 mx-auto flex items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-mint-100 border border-mint-300 text-mint-600 mx-auto flex items-center justify-center">
               <Check className="w-8 h-8 stroke-[2.5]" />
             </div>
 
@@ -233,7 +235,7 @@ export default function ReserveGiftModal({
                 This gift is now reserved by you. Other guests will no longer see it as available.
               </p>
               <p className="text-xs text-taupe-600 max-w-sm mx-auto">
-                {ownerName} will cherish this thoughtful gesture!
+                {safeOwner} will cherish this thoughtful gesture!
               </p>
             </div>
 
@@ -259,7 +261,7 @@ export default function ReserveGiftModal({
                 >
                   {copiedToken ? (
                     <>
-                      <Check className="w-3 h-3 text-emerald-600" /> Copied
+                      <Check className="w-3 h-3 text-mint-600" /> Copied
                     </>
                   ) : (
                     <>

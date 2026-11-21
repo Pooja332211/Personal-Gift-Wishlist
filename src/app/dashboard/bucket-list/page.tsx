@@ -177,7 +177,7 @@ export default function BucketListPage() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-cream-300">
           <div>
-            <span className="text-xs uppercase tracking-widest text-rose-500 font-semibold flex items-center gap-1.5 mb-1">
+            <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold flex items-center gap-1.5 mb-1">
               <Compass className="w-4 h-4" />
               <span>Personal Aspirations</span>
             </span>
@@ -189,7 +189,7 @@ export default function BucketListPage() {
 
           <button
             onClick={openAddModal}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>Add Dream Item</span>
@@ -219,7 +219,7 @@ export default function BucketListPage() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+              className="px-3 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
             >
               <option value="All">All Categories</option>
               {CATEGORIES.map((c) => (
@@ -236,7 +236,7 @@ export default function BucketListPage() {
                 placeholder="Search..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
               />
             </div>
           </div>
@@ -245,7 +245,7 @@ export default function BucketListPage() {
         {/* Bucket List Items Grid */}
         {loading ? (
           <div className="py-20 flex justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-rose-500" />
+            <Loader2 className="w-8 h-8 animate-spin text-coral-500" />
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 border border-cream-300 text-center space-y-3 max-w-md mx-auto my-6">
@@ -256,7 +256,7 @@ export default function BucketListPage() {
             </p>
             <button
               onClick={openAddModal}
-              className="px-5 py-2.5 rounded-full bg-rose-500 text-white text-xs font-semibold shadow-soft"
+              className="px-5 py-2.5 rounded-full bg-coral-500 text-white text-xs font-semibold shadow-soft"
             >
               Add Bucket List Item
             </button>
@@ -284,7 +284,7 @@ export default function BucketListPage() {
                     )}
 
                     <div className="absolute top-3 left-3">
-                      <span className="text-[10px] font-semibold uppercase px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-ink-900 shadow-delicate">
+                      <span className="text-[10px] font-semibold uppercase px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-ink-900 shadow-delicate">
                         {item.category}
                       </span>
                     </div>
@@ -293,9 +293,9 @@ export default function BucketListPage() {
                       <span
                         className={`text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-delicate ${
                           item.status === 'Completed'
-                            ? 'bg-emerald-600 text-white'
+                            ? 'bg-mint-600 text-white'
                             : item.status === 'In progress'
-                            ? 'bg-rose-500 text-white'
+                            ? 'bg-coral-500 text-white'
                             : item.status === 'Planning'
                             ? 'bg-cream-200 text-ink-900 border border-cream-300'
                             : 'bg-white/90 backdrop-blur-sm text-taupe-700 border border-cream-300'
@@ -319,7 +319,7 @@ export default function BucketListPage() {
 
                     {item.estimated_cost && (
                       <p className="text-xs font-bold text-ink-900 pt-1">
-                        Est. {item.currency || 'USD'} ${item.estimated_cost}
+                        Est. {item.currency || 'USD'} {item.estimated_cost}
                       </p>
                     )}
                   </div>
@@ -350,7 +350,7 @@ export default function BucketListPage() {
                     </button>
                     <button
                       onClick={() => handleDelete(item.id, item.title)}
-                      className="p-2 rounded-xl border border-cream-300 hover:bg-rose-50 text-taupe-400 hover:text-rose-600 transition-colors"
+                      className="p-2 rounded-xl border border-cream-300 hover:bg-coral-50 text-taupe-400 hover:text-coral-600 transition-colors"
                       title="Delete"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -375,7 +375,7 @@ export default function BucketListPage() {
             </button>
 
             <div className="space-y-1 mb-6">
-              <span className="text-xs uppercase tracking-widest text-rose-500 font-semibold">
+              <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold">
                 Bucket List Item
               </span>
               <h3 className="font-serif text-2xl font-bold text-ink-900">
@@ -384,7 +384,7 @@ export default function BucketListPage() {
             </div>
 
             {formError && (
-              <div className="p-3 mb-4 text-xs bg-rose-50 border border-rose-200 text-rose-700 rounded-xl">
+              <div className="p-3 mb-4 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-xl">
                 {formError}
               </div>
             )}
@@ -398,7 +398,7 @@ export default function BucketListPage() {
                   placeholder="e.g. Hot air balloon ride over Cappadocia"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 outline-none"
                 />
               </div>
 
@@ -408,7 +408,7 @@ export default function BucketListPage() {
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -423,7 +423,7 @@ export default function BucketListPage() {
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -441,7 +441,7 @@ export default function BucketListPage() {
                   placeholder="https://images.unsplash.com/..."
                   value={formData.image_url}
                   onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                  className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
                 />
               </div>
 
@@ -453,7 +453,7 @@ export default function BucketListPage() {
                     placeholder="1200"
                     value={formData.estimated_cost}
                     onChange={(e) => setFormData({ ...formData, estimated_cost: e.target.value })}
-                    className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
                   />
                 </div>
 
@@ -464,7 +464,7 @@ export default function BucketListPage() {
                     placeholder="https://..."
                     value={formData.link}
                     onChange={(e) => setFormData({ ...formData, link: e.target.value })}
-                    className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                    className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
                   />
                 </div>
               </div>
@@ -476,7 +476,7 @@ export default function BucketListPage() {
                   placeholder="Why this dream matters to you and notes on planning it..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                  className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
                 />
               </div>
 
@@ -491,7 +491,7 @@ export default function BucketListPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-soft"
+                  className="px-6 py-2 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft"
                 >
                   {saving ? 'Saving...' : 'Save Dream ♡'}
                 </button>

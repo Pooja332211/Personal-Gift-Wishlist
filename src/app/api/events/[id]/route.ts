@@ -35,7 +35,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
   try {
     const data = await req.json();
-    const { title, event_type, event_date, location, description, cover_image, welcome_message, is_public, is_archived } = data;
+    const { title, event_type, event_date, location, description, cover_image, welcome_message, currency, is_public, is_archived } = data;
 
     const now = new Date().toISOString();
 
@@ -48,6 +48,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
           description = ?,
           cover_image = COALESCE(?, cover_image),
           welcome_message = COALESCE(?, welcome_message),
+          currency = COALESCE(?, currency),
           is_public = COALESCE(?, is_public),
           is_archived = COALESCE(?, is_archived),
           updated_at = ?
@@ -60,6 +61,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       description !== undefined ? description?.trim() : existing.description,
       cover_image || null,
       welcome_message || null,
+      currency || null,
       is_public !== undefined ? (is_public ? 1 : 0) : null,
       is_archived !== undefined ? (is_archived ? 1 : 0) : null,
       now,

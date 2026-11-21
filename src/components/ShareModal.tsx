@@ -27,9 +27,9 @@ export default function ShareModal({ isOpen, onClose, event }: ShareModalProps) 
   }, []);
 
   const guestUrl = `${origin}/w/${event.slug}`;
-  const ownerName = event.owner_name || 'Pooja';
+  const ownerName = event.owner_name || 'The host';
 
-  const whatsappMessage = `Hi! ${ownerName} has shared her wishlist for ${event.title}. If you're thinking of getting her a gift, here's a little list of things she'd love ♡ ${guestUrl}`;
+  const whatsappMessage = `Hi! ${ownerName} has shared a wishlist for ${event.title}. If you're thinking of getting a gift, here is a little list of things they would love ♡ ${guestUrl}`;
   const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappMessage)}`;
 
   useEffect(() => {
@@ -72,7 +72,7 @@ export default function ShareModal({ isOpen, onClose, event }: ShareModalProps) 
         </button>
 
         <div className="space-y-1 text-center">
-          <span className="text-xs uppercase tracking-widest text-rose-500 font-semibold">Share Registry</span>
+          <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold">Share Registry</span>
           <h3 className="font-serif text-2xl font-bold text-ink-900">{event.title}</h3>
           <p className="text-sm text-taupe-600">
             Share this link with your friends and family so they can choose gifts with confidence.
@@ -95,7 +95,7 @@ export default function ShareModal({ isOpen, onClose, event }: ShareModalProps) 
               onClick={handleCopy}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                 copied
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-mint-600 text-white'
                   : 'bg-white hover:bg-cream-200 text-ink-900 border border-cream-300 shadow-delicate'
               }`}
             >
@@ -118,7 +118,7 @@ export default function ShareModal({ isOpen, onClose, event }: ShareModalProps) 
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-medium text-sm transition-all shadow-soft"
+            className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20BD5A] text-white font-medium text-sm transition-all shadow-soft"
           >
             <MessageCircle className="w-4 h-4" />
             <span>WhatsApp</span>
@@ -139,13 +139,13 @@ export default function ShareModal({ isOpen, onClose, event }: ShareModalProps) 
         <div className="bg-cream-100/70 border border-cream-300/80 rounded-2xl p-4 text-center space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-taupe-600 flex items-center gap-1.5">
-              <QrCode className="w-4 h-4 text-rose-500" />
+              <QrCode className="w-4 h-4 text-coral-500" />
               <span>Event QR Code</span>
             </span>
             {qrDataUrl && (
               <button
                 onClick={downloadQr}
-                className="text-xs font-medium text-rose-600 hover:text-rose-700 flex items-center gap-1"
+                className="text-xs font-medium text-coral-600 hover:text-coral-700 flex items-center gap-1"
               >
                 <Download className="w-3.5 h-3.5" /> Download
               </button>

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { Calendar, MapPin, ArrowLeft, Loader2 } from 'lucide-react';
+import { Calendar, MapPin, ArrowLeft, Loader2, Coins } from 'lucide-react';
 
 const EVENT_TYPES = [
   'Birthday',
@@ -16,6 +16,18 @@ const EVENT_TYPES = [
   'Housewarming',
   'Festival',
   'Other',
+];
+
+const CURRENCIES = [
+  { code: 'USD', symbol: '$' },
+  { code: 'EUR', symbol: '€' },
+  { code: 'GBP', symbol: '£' },
+  { code: 'INR', symbol: '₹' },
+  { code: 'CAD', symbol: '$' },
+  { code: 'AUD', symbol: '$' },
+  { code: 'JPY', symbol: '¥' },
+  { code: 'SGD', symbol: '$' },
+  { code: 'AED', symbol: 'AED' },
 ];
 
 export default function EditEventPage() {
@@ -30,6 +42,7 @@ export default function EditEventPage() {
   const [description, setDescription] = useState('');
   const [coverImage, setCoverImage] = useState('');
   const [welcomeMessage, setWelcomeMessage] = useState('');
+  const [currency, setCurrency] = useState('USD');
   const [isPublic, setIsPublic] = useState(true);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -54,6 +67,7 @@ export default function EditEventPage() {
           setDescription(data.event.description || '');
           setCoverImage(data.event.cover_image || '');
           setWelcomeMessage(data.event.welcome_message || '');
+          setCurrency(data.event.currency || 'USD');
           setIsPublic(data.event.is_public === 1);
         }
       })
@@ -78,6 +92,7 @@ export default function EditEventPage() {
           description,
           cover_image: coverImage,
           welcome_message: welcomeMessage,
+          currency,
           is_public: isPublic,
         }),
       });
@@ -100,7 +115,7 @@ export default function EditEventPage() {
       <div className="min-h-screen bg-cream-100 flex flex-col">
         <Navbar />
         <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-rose-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-coral-500" />
         </div>
       </div>
     );
@@ -120,7 +135,7 @@ export default function EditEventPage() {
         </a>
 
         <div className="space-y-1">
-          <span className="text-xs uppercase tracking-widest text-rose-500 font-semibold">
+          <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold">
             Registry Settings
           </span>
           <h1 className="font-serif text-3xl font-bold text-ink-950">Edit Event</h1>
@@ -128,7 +143,7 @@ export default function EditEventPage() {
         </div>
 
         {error && (
-          <div className="p-3 text-xs bg-rose-50 border border-rose-200 text-rose-700 rounded-xl">
+          <div className="p-3 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-xl">
             {error}
           </div>
         )}
@@ -142,7 +157,7 @@ export default function EditEventPage() {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none"
+                className="w-full px-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
               />
             </div>
 
@@ -151,7 +166,7 @@ export default function EditEventPage() {
               <select
                 value={eventType}
                 onChange={(e) => setEventType(e.target.value)}
-                className="w-full px-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none"
+                className="w-full px-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
               >
                 {EVENT_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -162,7 +177,7 @@ export default function EditEventPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-ink-900">Celebration Date</label>
               <input
@@ -170,19 +185,34 @@ export default function EditEventPage() {
                 required
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="w-full px-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none"
+                className="w-full px-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
               />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-ink-900">Currency</label>
+              <select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+              >
+                {CURRENCIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} ({c.symbol})
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-ink-900">Location</label>
               <div className="relative">
-                <MapPin className="w-4 h-4 text-taupe-400 absolute left-3.5 top-3.5" />
+                <MapPin className="w-4 h-4 text-taupe-400 absolute left-3.5 top-3" />
                 <input
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
                 />
               </div>
             </div>
@@ -194,7 +224,7 @@ export default function EditEventPage() {
               type="url"
               value={coverImage}
               onChange={(e) => setCoverImage(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 focus:bg-white outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
             />
           </div>
 
@@ -204,7 +234,7 @@ export default function EditEventPage() {
               rows={3}
               value={welcomeMessage}
               onChange={(e) => setWelcomeMessage(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 focus:bg-white outline-none"
+              className="w-full px-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
             />
           </div>
 
@@ -214,7 +244,7 @@ export default function EditEventPage() {
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 focus:bg-white outline-none"
+              className="w-full px-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
             />
           </div>
 
@@ -229,7 +259,7 @@ export default function EditEventPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-8 py-3 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-1.5 disabled:opacity-50"
+              className="px-8 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-1.5 disabled:opacity-50"
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>Save Changes</span>

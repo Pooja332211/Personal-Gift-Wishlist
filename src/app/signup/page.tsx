@@ -44,8 +44,8 @@ export default function SignupPage() {
       <main className="flex-1 flex items-center justify-center p-4 py-16">
         <div className="w-full max-w-md bg-white rounded-3xl p-8 sm:p-10 shadow-soft-xl border border-cream-300 relative space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-full bg-blush-100 border border-blush-300 text-rose-500 mx-auto flex items-center justify-center mb-3">
-              <Heart className="w-6 h-6 fill-rose-500/20 text-rose-500" />
+            <div className="w-12 h-12 rounded-full bg-peach-100 border border-peach-200 text-peach-600 mx-auto flex items-center justify-center mb-3">
+              <Heart className="w-6 h-6 fill-peach-500/20 text-peach-500" />
             </div>
             <h1 className="font-serif text-3xl font-bold text-ink-950">Create your registry</h1>
             <p className="text-sm text-taupe-600">
@@ -54,7 +54,7 @@ export default function SignupPage() {
           </div>
 
           {error && (
-            <div className="p-3 text-xs bg-rose-50 border border-rose-200 text-rose-700 rounded-xl">
+            <div className="p-3 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-xl">
               {error}
             </div>
           )}
@@ -67,10 +67,10 @@ export default function SignupPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Pooja Sharma"
+                  placeholder="e.g. Aishwarya or Harsha"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none transition-all"
+                  className="w-full pl-10 pr-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
                 />
               </div>
             </div>
@@ -82,10 +82,10 @@ export default function SignupPage() {
                 <input
                   type="email"
                   required
-                  placeholder="pooja@example.com"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none transition-all"
+                  className="w-full pl-10 pr-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
                 />
               </div>
             </div>
@@ -101,7 +101,7 @@ export default function SignupPage() {
                   placeholder="At least 6 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 focus:bg-white outline-none transition-all"
+                  className="w-full pl-10 pr-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
                 />
               </div>
             </div>
@@ -109,7 +109,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-medium text-sm shadow-soft hover:shadow-soft-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+              className="w-full py-3.5 rounded-full bg-coral-500 hover:bg-coral-600 text-white font-medium text-sm shadow-soft hover:shadow-soft-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -124,7 +124,7 @@ export default function SignupPage() {
 
           <div className="pt-4 text-center text-xs text-taupe-600 border-t border-cream-200">
             Already have an account?{' '}
-            <a href="/login" className="text-rose-600 font-semibold hover:underline">
+            <a href="/login" className="text-coral-600 font-semibold hover:underline">
               Log in
             </a>
           </div>

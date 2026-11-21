@@ -136,7 +136,7 @@ export default function ProfileSettingsPage() {
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8">
         <div>
-          <span className="text-xs uppercase tracking-widest text-rose-500 font-semibold">
+          <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold">
             Account & Preferences
           </span>
           <h1 className="font-serif text-3xl font-bold text-ink-950">Profile & Settings</h1>
@@ -148,7 +148,7 @@ export default function ProfileSettingsPage() {
         {/* Profile Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 border border-cream-300 shadow-delicate space-y-6">
           <div className="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-cream-200 text-center sm:text-left">
-            <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-rose-300 shadow-delicate bg-cream-200 shrink-0">
+            <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-coral-200 shadow-delicate bg-cream-200 shrink-0">
               {profile?.avatar_url ? (
                 <img
                   src={profile.avatar_url}
@@ -168,7 +168,7 @@ export default function ProfileSettingsPage() {
                 <Mail className="w-3.5 h-3.5" />
                 <span>{profile?.email}</span>
               </p>
-              <span className="inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blush-100 text-rose-600 mt-1">
+              <span className="inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-peach-100 text-coral-600 mt-1">
                 Registry Owner
               </span>
             </div>
@@ -261,7 +261,7 @@ export default function ProfileSettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Bio / About Pooja</label>
+              <label className="text-xs font-semibold text-ink-900">Bio / About You</label>
               <textarea
                 rows={3}
                 value={profile?.bio || ''}
