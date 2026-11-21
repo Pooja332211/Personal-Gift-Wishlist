@@ -1,7 +1,17 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Upload, Link as LinkIcon, Sparkles, Loader2, Image as ImageIcon } from 'lucide-react';
+import { PRESET_GIFT_IMAGES } from '@/lib/eventThemes';
+import {
+  X,
+  Upload,
+  Link as LinkIcon,
+  Sparkles,
+  Loader2,
+  Image as ImageIcon,
+  Heart,
+  Check,
+} from 'lucide-react';
 
 interface GiftItem {
   id?: string;
@@ -34,29 +44,34 @@ interface AddEditGiftModalProps {
 }
 
 const CATEGORIES = [
+  'Home & Decor',
   'Beauty & Perfume',
   'Fashion',
   'Jewellery',
   'Bags & Accessories',
   'Technology',
-  'Home & Decor',
   'Books',
   'Experiences',
   'Travel',
+  'Kitchen & Dining',
   'Other',
 ];
 
-const PRIORITIES = ['Must have', 'Would love', 'Just an idea'];
+const PRIORITIES = [
+  { label: 'Must have', desc: 'Highest priority' },
+  { label: 'Would love', desc: 'Cherished wish' },
+  { label: 'Just an idea', desc: 'Nice to have' },
+];
 
 const CURRENCIES = [
   { code: 'USD', symbol: '$' },
   { code: 'EUR', symbol: '€' },
   { code: 'GBP', symbol: '£' },
   { code: 'INR', symbol: '₹' },
-  { code: 'CAD', symbol: '$' },
-  { code: 'AUD', symbol: '$' },
+  { code: 'CAD', symbol: 'CA$' },
+  { code: 'AUD', symbol: 'A$' },
   { code: 'JPY', symbol: '¥' },
-  { code: 'SGD', symbol: '$' },
+  { code: 'SGD', symbol: 'S$' },
   { code: 'AED', symbol: 'AED' },
 ];
 
@@ -92,6 +107,7 @@ export default function AddEditGiftModal({
   const [scraping, setScraping] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  const [showPresetPicker, setShowPresetPicker] = useState(false);
 
   useEffect(() => {
     if (initialData) {
@@ -124,6 +140,7 @@ export default function AddEditGiftModal({
       });
     }
     setError('');
+    setShowPresetPicker(false);
   }, [initialData, isOpen]);
 
   if (!isOpen) return null;
@@ -131,7 +148,7 @@ export default function AddEditGiftModal({
   // Auto fetch metadata from product URL
   const handleAutoFetch = async () => {
     if (!formData.product_url) {
-      setError('Please enter a product URL first.');
+      setError('Please paste a product URL first.');
       return;
     }
     setError('');
@@ -160,7 +177,7 @@ export default function AddEditGiftModal({
     }
   };
 
-  // Handle local image upload
+  // Handle local image upload from device gallery or camera
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -190,7 +207,7 @@ export default function AddEditGiftModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim()) {
-      setError('Gift name is required');
+      setError('Gift title is required');
       return;
     }
 
@@ -204,7 +221,10 @@ export default function AddEditGiftModal({
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          title: formData.title.trim(),
+        }),
       });
 
       const data = await res.json();
@@ -215,15 +235,15 @@ export default function AddEditGiftModal({
         onClose();
       }
     } catch (err: any) {
-      setError('An unexpected error occurred');
+      setError('An unexpected error occurred while saving.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-950/40 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-soft-xl border border-cream-300 relative my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-ink-950/45 backdrop-blur-sm overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-soft-xl border border-cream-300 relative my-6 max-h-[92vh] overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 p-2 rounded-full text-taupe-400 hover:text-ink-900 hover:bg-cream-100 transition-colors"
@@ -232,58 +252,58 @@ export default function AddEditGiftModal({
         </button>
 
         <div className="space-y-1 mb-6">
-          <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold">
-            {initialData ? 'Update Gift' : 'New Wishlist Item'}
+          <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold flex items-center gap-1.5">
+            <Heart className="w-3.5 h-3.5 fill-coral-500/20" />
+            <span>{initialData ? 'Update Gift' : 'Curate Wishlist Item'}</span>
           </span>
-          <h3 className="font-serif text-2xl font-bold text-ink-900">
-            {initialData ? 'Edit Gift Details' : 'Add Something You Love ♡'}
+          <h3 className="font-serif text-2xl sm:text-3xl font-bold text-ink-950">
+            {initialData ? 'Edit Gift Details' : 'Add Something You Truly Love ♡'}
           </h3>
-          <p className="text-sm text-taupe-600">
-            Provide the details so your loved ones can find exactly what you want.
+          <p className="text-xs sm:text-sm text-taupe-600">
+            Save clear details, notes, and preferences so your guests know exactly what you want.
           </p>
         </div>
 
         {error && (
-          <div className="p-3 mb-4 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-xl">
+          <div className="p-3 mb-4 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-2xl">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Product Link + Auto Fetch */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-ink-900">Product Web Link (Optional)</label>
+          <div className="p-4 bg-cream-50 rounded-2xl border border-cream-200 space-y-2">
+            <label className="text-xs font-semibold text-ink-900">
+              Have an online store link? (Optional)
+            </label>
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <LinkIcon className="absolute left-3.5 top-3 w-4 h-4 text-taupe-400" />
                 <input
                   type="url"
-                  placeholder="https://..."
+                  placeholder="Paste URL (Amazon, Sephora, Zara, Etsy, etc.)"
                   value={formData.product_url || ''}
                   onChange={(e) => setFormData({ ...formData, product_url: e.target.value })}
-                  className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-cream-300 bg-white text-xs sm:text-sm focus:border-coral-400 outline-none"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleAutoFetch}
                 disabled={scraping || !formData.product_url}
-                className="px-4 py-2.5 rounded-xl bg-peach-50 hover:bg-peach-100 text-ink-900 text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 transition-all border border-peach-200 shrink-0"
+                className="px-4 py-2.5 rounded-xl bg-peach-100 hover:bg-peach-200 text-ink-900 text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 transition-all border border-peach-200 shrink-0"
               >
                 {scraping ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-coral-500" /> Autofilling...
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-coral-500" /> Fetching...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5 text-coral-500" /> Autofill Info
+                    <Sparkles className="w-3.5 h-3.5 text-coral-500" /> Autofill
                   </>
                 )}
               </button>
             </div>
-            <p className="text-[11px] text-taupe-500">
-              Paste a link from an online store to automatically fetch details.
-            </p>
           </div>
 
           {/* Title & Brand */}
@@ -295,27 +315,69 @@ export default function AddEditGiftModal({
               <input
                 type="text"
                 required
-                placeholder="e.g. Stoneware Serving Platter"
+                placeholder="e.g. Stoneware Ceramic Teapot & Cups"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
+                className="w-full px-4 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Brand / Store</label>
+              <label className="text-xs font-semibold text-ink-900">Brand or Store</label>
               <input
                 type="text"
                 placeholder="e.g. Ceramic Workshop"
                 value={formData.brand || ''}
                 onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
+                className="w-full px-4 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
               />
             </div>
           </div>
 
-          {/* Image Upload or URL */}
+          {/* Photo / Product Image Selector with Quick Presets */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-ink-900">Photo / Product Image</label>
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-ink-900">Photo / Product Image</label>
+              <button
+                type="button"
+                onClick={() => setShowPresetPicker(!showPresetPicker)}
+                className="text-[11px] font-semibold text-coral-600 hover:text-coral-700 underline"
+              >
+                {showPresetPicker ? 'Hide instant photo presets' : 'Browse instant photo presets'}
+              </button>
+            </div>
+
+            {/* Instant Preset Picker Drawer */}
+            {showPresetPicker && (
+              <div className="p-3 bg-cream-50 rounded-2xl border border-cream-200 space-y-2">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-taupe-500 block">
+                  Select an aesthetic gift photo:
+                </span>
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                  {PRESET_GIFT_IMAGES.map((preset, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        setFormData((prev) => ({
+                          ...prev,
+                          image_url: preset.url,
+                          title: prev.title || preset.name,
+                          category: preset.category || prev.category,
+                        }));
+                        setShowPresetPicker(false);
+                      }}
+                      className="group relative h-16 rounded-xl overflow-hidden border border-cream-300 hover:border-coral-400"
+                    >
+                      <img src={preset.url} alt={preset.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                      <span className="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-white p-0.5 truncate text-center">
+                        {preset.name}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-col sm:flex-row gap-3 items-center">
               {formData.image_url ? (
                 <div className="relative w-24 h-24 rounded-2xl overflow-hidden border border-cream-300 bg-cream-100 shrink-0">
@@ -342,7 +404,7 @@ export default function AddEditGiftModal({
               <div className="flex-1 w-full space-y-2">
                 <input
                   type="text"
-                  placeholder="Or paste an image web link (https://...)"
+                  placeholder="Paste an image web URL (https://...)"
                   value={formData.image_url || ''}
                   onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
                   className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
@@ -350,7 +412,7 @@ export default function AddEditGiftModal({
                 <div className="flex items-center gap-2">
                   <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-cream-100 border border-cream-300 text-ink-900 text-xs font-medium transition-colors shadow-delicate">
                     <Upload className="w-3.5 h-3.5 text-coral-500" />
-                    <span>{uploading ? 'Uploading...' : 'Upload from Device'}</span>
+                    <span>{uploading ? 'Uploading...' : 'Upload Photo / Camera'}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -359,47 +421,20 @@ export default function AddEditGiftModal({
                       disabled={uploading}
                     />
                   </label>
-                  <span className="text-[11px] text-taupe-500">JPG, PNG, WebP up to 5MB</span>
+                  <span className="text-[11px] text-taupe-500">From gallery or camera (JPG, PNG)</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Price, Currency, Category, Priority */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Estimated Price</label>
-              <input
-                type="number"
-                step="0.01"
-                placeholder="85"
-                value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Currency</label>
-              <select
-                value={formData.currency}
-                onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
-              >
-                {CURRENCIES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.code} ({c.symbol})
-                  </option>
-                ))}
-              </select>
-            </div>
-
+          {/* Category & Priority Selector */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-ink-900">Category</label>
               <select
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -410,35 +445,79 @@ export default function AddEditGiftModal({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Priority</label>
+              <label className="text-xs font-semibold text-ink-900">Wish Priority</label>
+              <div className="grid grid-cols-3 gap-1.5">
+                {PRIORITIES.map((p) => {
+                  const isSelected = formData.priority === p.label;
+                  return (
+                    <button
+                      key={p.label}
+                      type="button"
+                      onClick={() => setFormData({ ...formData, priority: p.label })}
+                      className={`py-2 px-2 rounded-xl text-xs font-semibold text-center border transition-all ${
+                        isSelected
+                          ? p.label === 'Must have'
+                            ? 'bg-coral-500 text-white border-coral-500 shadow-delicate'
+                            : 'bg-peach-100 text-coral-700 border-peach-300 shadow-delicate'
+                          : 'bg-cream-50 hover:bg-cream-100 text-taupe-700 border-cream-300'
+                      }`}
+                    >
+                      {p.label === 'Must have' && '♡ '}
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Price & Currency (For Owner Reference) */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-ink-900">Estimated Price</label>
+              <input
+                type="number"
+                step="0.01"
+                placeholder="e.g. 75"
+                value={formData.price}
+                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+              />
+              <p className="text-[10px] text-taupe-500">
+                Hidden by default on guest cards to prevent financial pressure.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-ink-900">Currency</label>
               <select
-                value={formData.priority}
-                onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+                value={formData.currency}
+                onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
               >
-                {PRIORITIES.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
+                {CURRENCIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} ({c.symbol})
                   </option>
                 ))}
               </select>
             </div>
           </div>
 
-          {/* Preferences */}
-          <div className="bg-cream-100/60 p-4 rounded-2xl border border-cream-300/80 space-y-3">
+          {/* Preferences & Specifics */}
+          <div className="bg-cream-100/70 p-4 rounded-2xl border border-cream-300/80 space-y-3">
             <span className="text-[11px] font-bold uppercase tracking-wider text-taupe-500">
-              Preferences & Specifics (Optional)
+              Specific Preferences (Color, Size, Scent)
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div>
                 <label className="text-[11px] font-medium text-taupe-700">Color</label>
                 <input
                   type="text"
-                  placeholder="e.g. Oatmeal / Camel"
+                  placeholder="e.g. Oatmeal, Sage"
                   value={formData.color_preference || ''}
                   onChange={(e) => setFormData({ ...formData, color_preference: e.target.value })}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-cream-300 bg-white outline-none"
+                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-cream-300 bg-white outline-none mt-1"
                 />
               </div>
 
@@ -446,10 +525,10 @@ export default function AddEditGiftModal({
                 <label className="text-[11px] font-medium text-taupe-700">Size / Volume</label>
                 <input
                   type="text"
-                  placeholder="e.g. Medium / 500ml"
+                  placeholder="e.g. Medium / 750ml"
                   value={formData.size_preference || ''}
                   onChange={(e) => setFormData({ ...formData, size_preference: e.target.value })}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-cream-300 bg-white outline-none"
+                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-cream-300 bg-white outline-none mt-1"
                 />
               </div>
 
@@ -457,74 +536,27 @@ export default function AddEditGiftModal({
                 <label className="text-[11px] font-medium text-taupe-700">Scent / Flavor</label>
                 <input
                   type="text"
-                  placeholder="e.g. Lavender / Amber"
+                  placeholder="e.g. Vanilla & Amber"
                   value={formData.scent_or_flavor || ''}
                   onChange={(e) => setFormData({ ...formData, scent_or_flavor: e.target.value })}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-cream-300 bg-white outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="text-[11px] font-medium text-taupe-700">Model / Edition</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Edition 2"
-                  value={formData.model_spec || ''}
-                  onChange={(e) => setFormData({ ...formData, model_spec: e.target.value })}
-                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-cream-300 bg-white outline-none"
+                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-cream-300 bg-white outline-none mt-1"
                 />
               </div>
             </div>
           </div>
 
-          {/* Description & Personal Notes */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Description</label>
-              <textarea
-                rows={2}
-                placeholder="Product summary or key highlights..."
-                value={formData.description || ''}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Personal Note for Guests</label>
-              <textarea
-                rows={2}
-                placeholder="e.g. Any color is fine, but oatmeal is my favorite!"
-                value={formData.personal_notes || ''}
-                onChange={(e) => setFormData({ ...formData, personal_notes: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
-              />
-            </div>
-          </div>
-
-          {/* Quantity & Deadline */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Quantity Desired</label>
-              <input
-                type="number"
-                min="1"
-                max="99"
-                value={formData.quantity_desired}
-                onChange={(e) => setFormData({ ...formData, quantity_desired: parseInt(e.target.value, 10) || 1 })}
-                className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Optional Deadline</label>
-              <input
-                type="date"
-                value={formData.deadline || ''}
-                onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
-              />
-            </div>
+          {/* Personal Note for Guests */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-ink-900">
+              Personal Note for Guests
+            </label>
+            <textarea
+              rows={2}
+              placeholder="e.g. Any color is fine, but oatmeal glaze is my absolute favorite!"
+              value={formData.personal_notes || ''}
+              onChange={(e) => setFormData({ ...formData, personal_notes: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none leading-relaxed"
+            />
           </div>
 
           {/* Action buttons */}
@@ -539,7 +571,7 @@ export default function AddEditGiftModal({
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-1.5 disabled:opacity-50"
+              className="px-7 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-2 disabled:opacity-50"
             >
               {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{initialData ? 'Save Changes' : 'Add to Wishlist ♡'}</span>

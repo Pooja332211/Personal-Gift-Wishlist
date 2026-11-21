@@ -15,16 +15,17 @@ body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, .font-serif {
+h1, h2, h3, h4, .font-serif {
   font-family: 'Playfair Display', Georgia, Cambria, serif;
 }
 
-/* Custom scrollbar */
+/* Custom delicate scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: #FAF8F4;
@@ -37,14 +38,49 @@ h1, h2, h3, .font-serif {
   background: #B8A999;
 }
 
-/* Delicate subtle transitions */
-.smooth-transition {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+/* Micro-animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Generous touch targets for mobile */
+@keyframes pulseGently {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-gentle-pulse {
+  animation: pulseGently 3s ease-in-out infinite;
+}
+
+/* Delicate subtle transitions */
+.smooth-transition {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Generous touch targets for mobile (at least 44px) */
 @media (max-width: 640px) {
   button, a {
-    min-height: 40px;
+    min-height: 44px;
   }
+}
+
+/* Selection highlight */
+::selection {
+  background-color: #FBD4CC;
+  color: #251D18;
 }

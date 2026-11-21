@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { Calendar, MapPin, ArrowLeft, Loader2, Coins } from 'lucide-react';
+import { getEventTheme, EVENT_THEMES } from '@/lib/eventThemes';
+import { Calendar, MapPin, ArrowLeft, Loader2, Coins, Sparkles } from 'lucide-react';
 
 const EVENT_TYPES = [
   'Birthday',
@@ -16,18 +17,6 @@ const EVENT_TYPES = [
   'Housewarming',
   'Festival',
   'Other',
-];
-
-const CURRENCIES = [
-  { code: 'USD', symbol: '$' },
-  { code: 'EUR', symbol: '€' },
-  { code: 'GBP', symbol: '£' },
-  { code: 'INR', symbol: '₹' },
-  { code: 'CAD', symbol: '$' },
-  { code: 'AUD', symbol: '$' },
-  { code: 'JPY', symbol: '¥' },
-  { code: 'SGD', symbol: '$' },
-  { code: 'AED', symbol: 'AED' },
 ];
 
 export default function EditEventPage() {
@@ -75,6 +64,8 @@ export default function EditEventPage() {
       .finally(() => setLoading(false));
   }, [eventId]);
 
+  const currentTheme = getEventTheme(eventType);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -85,13 +76,13 @@ export default function EditEventPage() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title,
+          title: title.trim(),
           event_type: eventType,
           event_date: eventDate,
-          location,
-          description,
+          location: location.trim() || null,
+          description: description.trim() || null,
           cover_image: coverImage,
-          welcome_message: welcomeMessage,
+          welcome_message: welcomeMessage.trim(),
           currency,
           is_public: isPublic,
         }),
@@ -104,7 +95,7 @@ export default function EditEventPage() {
         router.push(`/dashboard/events/${eventId}/wishlist`);
       }
     } catch (err) {
-      setError('An error occurred');
+      setError('An error occurred while saving.');
     } finally {
       setSaving(false);
     }
@@ -125,144 +116,189 @@ export default function EditEventPage() {
     <div className="min-h-screen bg-cream-100 flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
         <a
           href="/dashboard/events"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-taupe-600 hover:text-ink-900 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to events</span>
+          <span>Back to celebrations</span>
         </a>
 
         <div className="space-y-1">
-          <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold">
-            Registry Settings
+          <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Registry Settings</span>
           </span>
-          <h1 className="font-serif text-3xl font-bold text-ink-950">Edit Event</h1>
-          <p className="text-sm text-taupe-600">Update event details and guest welcome note.</p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink-950">
+            Edit Celebration Registry
+          </h1>
+          <p className="text-sm text-taupe-600">
+            Update your event date, theme, greeting message, and registry settings.
+          </p>
         </div>
 
         {error && (
-          <div className="p-3 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-xl">
+          <div className="p-3.5 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-2xl">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-3xl p-6 sm:p-10 border border-cream-300 shadow-soft space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-2 space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Event Name</label>
+        <form onSubmit={handleSubmit} className="space-y-8">
+          {/* 1. Theme & Event Type */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-300 shadow-delicate space-y-4">
+            <label className="text-xs font-semibold uppercase tracking-wider text-taupe-500 block">
+              Celebration Type
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {EVENT_TYPES.map((t) => {
+                const isSelected = eventType === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => {
+                      setEventType(t);
+                      const th = getEventTheme(t);
+                      if (th.covers[0]) setCoverImage(th.covers[0].url);
+                    }}
+                    className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+                      isSelected
+                        ? 'bg-ink-900 text-white shadow-delicate ring-2 ring-coral-300'
+                        : 'bg-cream-100 hover:bg-cream-200 text-taupe-700 border border-cream-300'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2. Core Event Fields */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-300 shadow-delicate space-y-6">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-ink-900">
+                Celebration Name <span className="text-coral-500">*</span>
+              </label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+                className="w-full px-4 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Event Type</label>
-              <select
-                value={eventType}
-                onChange={(e) => setEventType(e.target.value)}
-                className="w-full px-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
-              >
-                {EVENT_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Celebration Date</label>
-              <input
-                type="date"
-                required
-                value={eventDate}
-                onChange={(e) => setEventDate(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Currency</label>
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
-              >
-                {CURRENCIES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.code} ({c.symbol})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Location</label>
-              <div className="relative">
-                <MapPin className="w-4 h-4 text-taupe-400 absolute left-3.5 top-3" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-ink-900">
+                  Event Date <span className="text-coral-500">*</span>
+                </label>
                 <input
-                  type="text"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+                  type="date"
+                  required
+                  value={eventDate}
+                  onChange={(e) => setEventDate(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
                 />
               </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-ink-900">Currency</label>
+                <select
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+                >
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="INR">INR (₹)</option>
+                  <option value="CAD">CAD (CA$)</option>
+                  <option value="AUD">AUD (A$)</option>
+                  <option value="JPY">JPY (¥)</option>
+                  <option value="SGD">SGD (S$)</option>
+                  <option value="AED">AED (AED)</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-ink-900">Location</label>
+                <div className="relative">
+                  <MapPin className="w-4 h-4 text-taupe-400 absolute left-3.5 top-3" />
+                  <input
+                    type="text"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Cover image preview & selector */}
+            <div className="space-y-2 pt-2 border-t border-cream-200">
+              <label className="text-xs font-semibold text-ink-900">Cover Banner</label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {currentTheme.covers.map((cov, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setCoverImage(cov.url)}
+                    className={`h-24 rounded-2xl overflow-hidden relative border-2 transition-all ${
+                      coverImage === cov.url
+                        ? 'border-coral-500 shadow-delicate ring-2 ring-coral-200'
+                        : 'border-transparent opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={cov.url} alt={cov.name} className="w-full h-full object-cover" />
+                    <span className="absolute bottom-1.5 left-1.5 right-1.5 text-[10px] font-semibold text-white bg-black/60 px-1.5 py-0.5 rounded truncate">
+                      {cov.name}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <input
+                type="url"
+                value={coverImage}
+                onChange={(e) => setCoverImage(e.target.value)}
+                placeholder="Custom image link (https://...)"
+                className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none mt-2"
+              />
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-ink-900">Cover Banner Image URL</label>
-            <input
-              type="url"
-              value={coverImage}
-              onChange={(e) => setCoverImage(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
-            />
+          {/* 3. Welcome Message */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-300 shadow-delicate space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-ink-900">
+                Personal Welcome Note for Guests
+              </label>
+              <textarea
+                rows={3}
+                value={welcomeMessage}
+                onChange={(e) => setWelcomeMessage(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs sm:text-sm focus:border-coral-400 focus:bg-white outline-none leading-relaxed"
+              />
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-ink-900">Welcome Note for Guests</label>
-            <textarea
-              rows={3}
-              value={welcomeMessage}
-              onChange={(e) => setWelcomeMessage(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-ink-900">Description</label>
-            <textarea
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-cream-200">
-            <button
-              type="button"
-              onClick={() => router.back()}
-              className="px-5 py-2.5 rounded-full border border-cream-300 text-taupe-700 text-xs font-semibold hover:bg-cream-100"
+          {/* Save buttons */}
+          <div className="flex items-center justify-end gap-3 pt-4">
+            <a
+              href={`/dashboard/events/${eventId}/wishlist`}
+              className="px-6 py-3 rounded-full border border-cream-300 text-taupe-700 text-xs font-semibold hover:bg-cream-100 transition-colors"
             >
               Cancel
-            </button>
+            </a>
             <button
               type="submit"
               disabled={saving}
-              className="px-8 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-1.5 disabled:opacity-50"
+              className="px-8 py-3.5 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-2 disabled:opacity-50"
             >
-              {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>Save Changes</span>
+              {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>Save Changes ♡</span>
             </button>
           </div>
         </form>

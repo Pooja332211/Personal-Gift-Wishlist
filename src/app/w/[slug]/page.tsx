@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ReserveGiftModal from '@/components/ReserveGiftModal';
+import { getEventTheme } from '@/lib/eventThemes';
 import {
   Heart,
   Calendar,
@@ -22,6 +23,8 @@ import {
   Coins,
   Eye,
   EyeOff,
+  MapPin,
+  ChevronDown,
 } from 'lucide-react';
 
 const CURRENCY_RATES: Record<string, { symbol: string; rate: number; ranges: { id: string; label: string; min: number; max: number }[] }> = {
@@ -124,7 +127,7 @@ export default function GuestWishlistPage() {
     try {
       const res = await fetch(`/api/public/event/${slug}`);
       if (!res.ok) {
-        setError('Wishlist not found or registry is currently private.');
+        setError('This registry could not be found or has been set to private.');
         return;
       }
       const json = await res.json();
@@ -133,7 +136,7 @@ export default function GuestWishlistPage() {
         setGuestCurrency(json.event.currency);
       }
     } catch (err) {
-      setError('Failed to load wishlist.');
+      setError('Unable to load celebration registry.');
     } finally {
       setLoading(false);
     }
@@ -153,7 +156,7 @@ export default function GuestWishlistPage() {
     const diff = Math.ceil((eventDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
     if (diff === 0) return 'Today!';
     if (diff === 1) return 'Tomorrow';
-    if (diff < 0) return 'Celebrated';
+    if (diff < 0) return 'Celebrated ♡';
     return `${diff} days away`;
   }, [data?.event?.event_date]);
 
@@ -181,15 +184,13 @@ export default function GuestWishlistPage() {
           return false;
         }
 
-        // Budget Filter (gentle, using active currency)
+        // Gentle budget filter (calculated using converted currency)
         if (selectedBudgetRange !== 'all') {
           const range = activeCurrencyConfig.ranges.find((r) => r.id === selectedBudgetRange);
           if (range) {
-            // Normalize item price to guest currency
             const rawPrice = item.price || 0;
             const itemCurrency = item.currency || 'USD';
             const itemRate = (CURRENCY_RATES[itemCurrency] || CURRENCY_RATES.USD).rate;
-            // Convert to USD then to guest currency
             const priceInUSD = rawPrice / itemRate;
             const priceInGuestCurrency = priceInUSD * activeCurrencyConfig.rate;
 
@@ -224,8 +225,9 @@ export default function GuestWishlistPage() {
     return (
       <div className="min-h-screen bg-cream-100 flex flex-col">
         <Navbar />
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex-1 flex flex-col items-center justify-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-coral-500" />
+          <p className="text-xs text-taupe-500 font-medium">Opening registry...</p>
         </div>
       </div>
     );
@@ -237,14 +239,14 @@ export default function GuestWishlistPage() {
         <Navbar />
         <div className="flex-1 flex items-center justify-center p-6 text-center">
           <div className="bg-white rounded-3xl p-10 max-w-md border border-cream-300 shadow-delicate space-y-4">
-            <div className="w-14 h-14 rounded-full bg-peach-100 text-coral-500 mx-auto flex items-center justify-center">
-              <Gift className="w-7 h-7" />
+            <div className="w-16 h-16 rounded-full bg-peach-100 text-coral-500 mx-auto flex items-center justify-center">
+              <Gift className="w-8 h-8" />
             </div>
             <h2 className="font-serif text-2xl font-bold text-ink-950">Registry Not Available</h2>
             <p className="text-sm text-taupe-600">{error || 'This link may have expired or is not public.'}</p>
             <a
               href="/"
-              className="inline-block px-6 py-2.5 rounded-full bg-coral-500 text-white text-xs font-semibold shadow-soft"
+              className="inline-block px-7 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft"
             >
               Back to Home
             </a>
@@ -258,61 +260,69 @@ export default function GuestWishlistPage() {
   const { event, items } = data;
   const ownerName = event.owner_name || 'The Host';
   const availableCount = items.filter((i: any) => !i.is_reserved).length;
+  const theme = getEventTheme(event.event_type);
 
   return (
     <div className="min-h-screen bg-cream-100 flex flex-col">
       <Navbar />
 
-      {/* Hero Banner Header */}
-      <section className="relative bg-cream-200/50 border-b border-cream-300/80 pt-8 pb-10">
+      {/* Hero Celebration Banner */}
+      <section className="relative bg-gradient-to-b from-cream-200/60 to-cream-100 border-b border-cream-300/80 pt-6 pb-8 sm:pt-10 sm:pb-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="bg-white rounded-3xl p-6 sm:p-10 border border-cream-300 shadow-soft-xl relative overflow-hidden space-y-6">
+          <div className="bg-white rounded-3xl sm:rounded-4xl p-5 sm:p-10 border border-cream-300 shadow-soft-xl relative overflow-hidden space-y-6">
             {/* Top Event Cover Image */}
             {event.cover_image && (
-              <div className="h-44 sm:h-64 -mx-6 -mt-6 sm:-mx-10 sm:-mt-10 relative overflow-hidden bg-cream-200 mb-6">
+              <div className="h-52 sm:h-72 -mx-5 -mt-5 sm:-mx-10 sm:-mt-10 relative overflow-hidden bg-cream-200 mb-6">
                 <img
                   src={event.cover_image}
                   alt={event.title}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent" />
-                
-                <div className="absolute top-4 left-4">
-                  <span className="text-xs font-semibold tracking-wider uppercase px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-sm text-ink-900 shadow-delicate">
+                <div className={`absolute inset-0 bg-gradient-to-t ${theme.gradientOverlay}`} />
+
+                {/* Top Badges */}
+                <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                  <span className={`text-[11px] font-semibold tracking-wider uppercase px-3.5 py-1.5 rounded-full backdrop-blur-md shadow-delicate border ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}>
                     {event.event_type} Registry
                   </span>
-                </div>
 
-                <div className="absolute top-4 right-4">
-                  <span className="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-coral-500 text-white shadow-soft flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5" />
+                  <span className="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-sm text-ink-900 shadow-delicate flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-coral-500" />
                     <span>{countdown}</span>
                   </span>
                 </div>
 
+                {/* Event Title and Host Avatar */}
                 <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <div className="flex items-center gap-2 mb-1">
-                    {event.owner_avatar && (
+                  <div className="flex items-center gap-2 mb-1.5">
+                    {event.owner_avatar ? (
                       <img
                         src={event.owner_avatar}
                         alt={ownerName}
-                        className="w-7 h-7 rounded-full object-cover border border-white/60 shadow-delicate"
+                        className="w-7 h-7 rounded-full object-cover border-2 border-white/80 shadow-delicate"
                       />
+                    ) : (
+                      <div className="w-7 h-7 rounded-full bg-peach-100 text-coral-600 flex items-center justify-center font-serif font-bold text-xs shadow-delicate">
+                        {ownerName.charAt(0)}
+                      </div>
                     )}
-                    <span className="text-xs font-medium text-white/90">{ownerName}&apos;s Registry</span>
+                    <span className="text-xs font-medium text-white/90 drop-shadow-sm">
+                      A celebration with {ownerName} ♡
+                    </span>
                   </div>
-                  <h1 className="font-serif text-2xl sm:text-4xl font-bold drop-shadow-md">
+
+                  <h1 className="font-serif text-2xl sm:text-4xl md:text-5xl font-bold drop-shadow-md leading-tight">
                     {event.title}
                   </h1>
                 </div>
               </div>
             )}
 
-            {/* Event Meta Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-cream-200 text-xs text-taupe-600">
-              <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1.5 font-medium">
-                  <Calendar className="w-4 h-4 text-coral-500" />
+            {/* Event Meta Details Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-cream-200 text-xs text-taupe-600">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="flex items-center gap-1.5 font-medium text-ink-900">
+                  <Calendar className="w-4 h-4 text-coral-500 shrink-0" />
                   <span>
                     {new Date(event.event_date).toLocaleDateString('en-US', {
                       weekday: 'long',
@@ -323,60 +333,63 @@ export default function GuestWishlistPage() {
                   </span>
                 </span>
                 {event.location && (
-                  <>
+                  <span className="flex items-center gap-1 text-taupe-600">
                     <span>•</span>
+                    <MapPin className="w-3.5 h-3.5 text-coral-500 shrink-0" />
                     <span>{event.location}</span>
-                  </>
+                  </span>
                 )}
               </div>
 
               <div className="flex items-center gap-1.5 text-xs font-semibold text-mint-700 bg-mint-50 px-3 py-1 rounded-full border border-mint-200">
                 <Gift className="w-3.5 h-3.5" />
-                <span>{availableCount} gifts currently available</span>
+                <span>{availableCount} gift ideas available</span>
               </div>
             </div>
 
-            {/* Personalized Welcome Note */}
-            <div className="space-y-3">
-              <div className="bg-peach-50/70 p-5 rounded-2xl border border-peach-200/80 space-y-2">
-                <p className="font-serif italic text-base sm:text-lg text-ink-950 leading-relaxed">
-                  &quot;{event.welcome_message}&quot;
-                </p>
-                <span className="text-xs font-semibold text-coral-600 block text-right">— With love, {ownerName} ♡</span>
-              </div>
+            {/* Host Welcome Note Card */}
+            <div className="bg-peach-50/70 p-5 sm:p-6 rounded-2xl border border-peach-200/80 space-y-2">
+              <p className="font-serif italic text-base sm:text-xl text-ink-950 leading-relaxed">
+                &ldquo;{event.welcome_message}&rdquo;
+              </p>
+              <span className="text-xs font-semibold text-coral-600 block text-right font-sans">
+                — With love, {ownerName} ♡
+              </span>
+            </div>
 
-              {/* Comforting presence reminder */}
-              <p className="text-xs sm:text-sm text-center text-taupe-600 font-medium pt-1">
-                Your presence is the greatest gift. Please don&apos;t feel obligated to buy anything.
+            {/* Comforting, Zero-Pressure Reassurance */}
+            <div className="text-center py-1 px-3 bg-cream-50 rounded-2xl border border-cream-200/80">
+              <p className="text-xs sm:text-sm text-taupe-700 font-medium leading-relaxed">
+                Your presence is the greatest gift. If you&apos;d like to bring something, these are just a few ideas they would love. There&apos;s absolutely no pressure. ♡
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Browse Section */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8">
-        {/* Search, Currency & Gentle Budget Toolbar */}
-        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-cream-300 shadow-delicate space-y-4">
+      {/* Main Browse Wishlist Section */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+        {/* Guest Filter & Search Toolbar */}
+        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-cream-300 shadow-delicate space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
             {/* Search Input */}
             <div className="sm:col-span-5 relative">
-              <Search className="w-4 h-4 text-taupe-400 absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-taupe-400 absolute left-3.5 top-3.5" />
               <input
                 type="text"
                 placeholder="Search gifts by name, brand, or notes..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs sm:text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
+                className="w-full pl-10 pr-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs sm:text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
               />
             </div>
 
-            {/* Gentle Budget Range Selector (Requirement 3: "Include a Browse all gifts option; Sensible budget ranges") */}
+            {/* Optional Budget Selector (Requirement 3 & 6: "Sensible budget ranges; allow browsing without selecting a budget") */}
             <div className="sm:col-span-4">
               <select
                 value={selectedBudgetRange}
                 onChange={(e) => setSelectedBudgetRange(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none text-ink-900"
+                className="w-full px-3.5 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs sm:text-sm focus:border-coral-400 focus:bg-white outline-none text-ink-900 cursor-pointer"
               >
                 <option value="all">Browse all gifts (No budget filter)</option>
                 {activeCurrencyConfig.ranges.map((r) => (
@@ -387,13 +400,13 @@ export default function GuestWishlistPage() {
               </select>
             </div>
 
-            {/* Currency Selector for International Guests */}
+            {/* Currency Selector & Price Guide Toggle */}
             <div className="sm:col-span-3 flex items-center gap-2">
               <select
                 value={guestCurrency}
                 onChange={(e) => setGuestCurrency(e.target.value)}
-                className="flex-1 px-3 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none text-ink-900"
-                title="Change currency for budget guide"
+                className="flex-1 px-3 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none text-ink-900 cursor-pointer"
+                title="Change currency for budget guidance"
               >
                 {Object.keys(CURRENCY_RATES).map((curr) => (
                   <option key={curr} value={curr}>
@@ -402,13 +415,13 @@ export default function GuestWishlistPage() {
                 ))}
               </select>
 
-              {/* Price guide toggle button */}
+              {/* Price guide reveal button */}
               <button
                 type="button"
                 onClick={() => setShowPriceGuide(!showPriceGuide)}
-                className={`p-2.5 rounded-2xl border text-xs flex items-center justify-center transition-colors shrink-0 ${
+                className={`p-3 rounded-2xl border text-xs flex items-center justify-center transition-all shrink-0 ${
                   showPriceGuide
-                    ? 'bg-butter-100 border-butter-300 text-butter-700'
+                    ? 'bg-butter-100 border-butter-300 text-butter-700 shadow-delicate'
                     : 'bg-cream-100 border-cream-300 text-taupe-600 hover:bg-cream-200'
                 }`}
                 title={showPriceGuide ? 'Hide price guide' : 'Show price guide'}
@@ -418,7 +431,7 @@ export default function GuestWishlistPage() {
             </div>
           </div>
 
-          {/* Category Pills & Availability Switch */}
+          {/* Category Pills & Availability Filter */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cream-200">
             <div className="flex flex-wrap items-center gap-1.5">
               {availableCategories.map((cat) => (
@@ -443,18 +456,18 @@ export default function GuestWishlistPage() {
                 onChange={(e) => setOnlyAvailable(e.target.checked)}
                 className="rounded text-coral-500 focus:ring-coral-400"
               />
-              <span>Show available gifts only</span>
+              <span>Show available only</span>
             </label>
           </div>
         </div>
 
         {/* Gift Cards Grid */}
         {filteredItems.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 border border-cream-300 text-center space-y-3 max-w-md mx-auto my-6">
-            <Gift className="w-10 h-10 text-taupe-400 mx-auto" />
+          <div className="bg-white rounded-3xl p-12 border border-cream-300 text-center space-y-3 max-w-md mx-auto my-6 shadow-delicate">
+            <Gift className="w-12 h-12 text-taupe-400 mx-auto" />
             <h3 className="font-serif text-xl font-bold text-ink-950">No matching gifts found</h3>
             <p className="text-xs text-taupe-600">
-              Try adjusting your search query, budget filter, or category selection.
+              Try adjusting your search query, budget selection, or category pills.
             </p>
             <button
               onClick={() => {
@@ -463,7 +476,7 @@ export default function GuestWishlistPage() {
                 setSelectedBudgetRange('all');
                 setOnlyAvailable(false);
               }}
-              className="text-xs font-semibold text-coral-600 underline"
+              className="text-xs font-semibold text-coral-600 hover:text-coral-700 underline"
             >
               Reset all filters
             </button>
@@ -473,7 +486,7 @@ export default function GuestWishlistPage() {
             {filteredItems.map((item: any) => {
               const isReserved = item.is_reserved;
 
-              // Estimated display price in guest currency if price guide is enabled
+              // Converted price in guest currency if price guide is enabled
               const rawPrice = item.price || 0;
               const itemCurrency = item.currency || 'USD';
               const itemRate = (CURRENCY_RATES[itemCurrency] || CURRENCY_RATES.USD).rate;
@@ -483,30 +496,30 @@ export default function GuestWishlistPage() {
               return (
                 <div
                   key={item.id}
-                  className={`bg-white rounded-3xl border overflow-hidden shadow-delicate hover:shadow-soft transition-all flex flex-col justify-between ${
+                  className={`bg-white rounded-3xl border overflow-hidden shadow-delicate hover:shadow-soft transition-all duration-300 flex flex-col justify-between group ${
                     isReserved ? 'border-cream-300 bg-cream-50/60 opacity-90' : 'border-cream-300'
                   }`}
                 >
                   <div>
-                    {/* Gift Image */}
-                    <div className="h-56 relative bg-cream-100 overflow-hidden">
+                    {/* Gift Image (Image-first) */}
+                    <div className="h-60 sm:h-64 relative bg-cream-100 overflow-hidden">
                       {item.image_url ? (
                         <img
                           src={item.image_url}
                           alt={item.title}
-                          className={`w-full h-full object-cover transition-transform duration-500 ${
-                            isReserved ? 'grayscale-[25%]' : 'hover:scale-105'
+                          className={`w-full h-full object-cover transition-transform duration-700 ease-out ${
+                            isReserved ? 'grayscale-[20%]' : 'group-hover:scale-105'
                           }`}
                         />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center text-taupe-400">
-                          <Gift className="w-10 h-10 mb-1" />
+                          <Gift className="w-12 h-12 mb-1" />
                           <span className="text-xs font-medium">No photo</span>
                         </div>
                       )}
 
                       {/* Priority Tag */}
-                      <div className="absolute top-3 left-3">
+                      <div className="absolute top-3.5 left-3.5">
                         <span
                           className={`text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-delicate ${
                             item.priority === 'Must have'
@@ -516,43 +529,51 @@ export default function GuestWishlistPage() {
                               : 'bg-white/90 backdrop-blur-sm text-taupe-700 border border-cream-300'
                           }`}
                         >
+                          {item.priority === 'Must have' && '♡ '}
                           {item.priority}
+                        </span>
+                      </div>
+
+                      {/* Category Badge */}
+                      <div className="absolute bottom-3 left-3">
+                        <span className="text-[10px] font-medium px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur-sm text-taupe-700 shadow-delicate border border-cream-200">
+                          {item.category}
                         </span>
                       </div>
 
                       {/* Reserved Overlay Badge */}
                       {isReserved && (
-                        <div className="absolute inset-0 bg-ink-950/30 backdrop-blur-[1px] flex items-center justify-center p-4">
-                          <div className="bg-white/95 px-4 py-2.5 rounded-2xl shadow-soft-lg border border-cream-300 text-center">
+                        <div className="absolute inset-0 bg-ink-950/35 backdrop-blur-[1px] flex items-center justify-center p-4">
+                          <div className="bg-white/95 px-5 py-3 rounded-2xl shadow-soft-lg border border-cream-300 text-center max-w-[85%]">
                             <span className="text-xs font-bold text-ink-900 flex items-center gap-1.5 justify-center">
-                              <CheckCircle2 className="w-4 h-4 text-mint-600" />
+                              <CheckCircle2 className="w-4 h-4 text-mint-600 shrink-0" />
                               <span>Already reserved ♡</span>
                             </span>
-                            <span className="text-[10px] text-taupe-500 block mt-0.5">
-                              Another guest is taking care of this gift!
+                            <span className="text-[11px] text-taupe-500 block mt-0.5">
+                              Another guest is gifting this item
                             </span>
                           </div>
                         </div>
                       )}
                     </div>
 
-                    {/* Card Content (Requirement 3: "Do not display individual gift prices prominently by default") */}
-                    <div className="p-5 space-y-3">
+                    {/* Card Content (Pressure-free: No prices by default) */}
+                    <div className="p-5 sm:p-6 space-y-3">
                       <div>
                         {item.brand && (
                           <span className="text-[10px] uppercase font-bold tracking-wider text-coral-500 block truncate">
                             {item.brand}
                           </span>
                         )}
-                        <h3 className="font-serif text-lg font-bold text-ink-950 line-clamp-2 mt-0.5">
+                        <h3 className="font-serif text-lg sm:text-xl font-bold text-ink-950 line-clamp-2 mt-0.5 leading-snug">
                           {item.title}
                         </h3>
 
-                        {/* Subtle price guide indicator ONLY if enabled, keeping focus on the gift itself */}
+                        {/* Subtle price guide indicator ONLY if toggled on */}
                         {showPriceGuide && item.price && (
-                          <p className="text-xs font-medium text-taupe-500 mt-1 flex items-center gap-1">
+                          <p className="text-xs font-medium text-taupe-500 mt-1.5 flex items-center gap-1 bg-butter-50 px-2.5 py-1 rounded-lg border border-butter-200 w-fit">
                             <Coins className="w-3.5 h-3.5 text-butter-600" />
-                            <span>Estimated guide: ~{activeCurrencyConfig.symbol}{convertedPrice}</span>
+                            <span>Estimated: ~{activeCurrencyConfig.symbol}{convertedPrice}</span>
                           </p>
                         )}
                       </div>
@@ -564,45 +585,44 @@ export default function GuestWishlistPage() {
                         </p>
                       )}
 
-                      {/* Preferences tag pills */}
-                      <div className="flex flex-wrap gap-1.5 text-[11px]">
-                        <span className="px-2 py-0.5 bg-cream-100 rounded-md border border-cream-200 text-taupe-700 font-medium">
-                          {item.category}
-                        </span>
-                        {item.color_preference && (
-                          <span className="px-2 py-0.5 bg-cream-100 rounded-md border border-cream-200 text-taupe-700">
-                            Color: {item.color_preference}
-                          </span>
-                        )}
-                        {item.size_preference && (
-                          <span className="px-2 py-0.5 bg-cream-100 rounded-md border border-cream-200 text-taupe-700">
-                            Size: {item.size_preference}
-                          </span>
-                        )}
-                        {item.scent_or_flavor && (
-                          <span className="px-2 py-0.5 bg-cream-100 rounded-md border border-cream-200 text-taupe-700">
-                            Scent: {item.scent_or_flavor}
-                          </span>
-                        )}
-                      </div>
+                      {/* Preferences pills (Color, Size, Scent) */}
+                      {(item.color_preference || item.size_preference || item.scent_or_flavor) && (
+                        <div className="flex flex-wrap gap-1.5 text-[11px] pt-1">
+                          {item.color_preference && (
+                            <span className="px-2 py-0.5 bg-cream-100 rounded-md border border-cream-200 text-taupe-700">
+                              Color: {item.color_preference}
+                            </span>
+                          )}
+                          {item.size_preference && (
+                            <span className="px-2 py-0.5 bg-cream-100 rounded-md border border-cream-200 text-taupe-700">
+                              Size: {item.size_preference}
+                            </span>
+                          )}
+                          {item.scent_or_flavor && (
+                            <span className="px-2 py-0.5 bg-cream-100 rounded-md border border-cream-200 text-taupe-700">
+                              Scent: {item.scent_or_flavor}
+                            </span>
+                          )}
+                        </div>
+                      )}
 
-                      {/* Personal note from the registry owner */}
+                      {/* Personal note from the host */}
                       {item.personal_notes && (
-                        <div className="p-2.5 bg-peach-50/70 rounded-xl border border-peach-200/70 text-xs italic text-taupe-700">
-                          &quot;{item.personal_notes}&quot;
+                        <div className="p-3 bg-peach-50/70 rounded-xl border border-peach-200/70 text-xs italic text-taupe-700 leading-relaxed">
+                          &ldquo;{item.personal_notes}&rdquo;
                         </div>
                       )}
                     </div>
                   </div>
 
-                  {/* Footer Action */}
+                  {/* Card Bottom Actions */}
                   <div className="p-5 pt-2 border-t border-cream-200/80 flex items-center gap-2">
                     {item.product_url && (
                       <a
                         href={item.product_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-3 rounded-2xl border border-cream-300 hover:bg-cream-100 text-taupe-600 hover:text-ink-900 transition-colors shrink-0"
+                        className="p-3.5 rounded-2xl border border-cream-300 hover:bg-cream-100 text-taupe-600 hover:text-ink-900 transition-colors shrink-0"
                         title="View item on store website"
                       >
                         <ExternalLink className="w-4 h-4" />
@@ -612,15 +632,15 @@ export default function GuestWishlistPage() {
                     {!isReserved ? (
                       <button
                         onClick={() => setReservingItem(item)}
-                        className="flex-1 py-3 px-4 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center justify-center gap-1.5 active:scale-[0.98]"
+                        className="flex-1 py-3.5 px-4 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
                       >
-                        <Heart className="w-3.5 h-3.5 fill-white" />
+                        <Heart className="w-4 h-4 fill-white" />
                         <span>I&apos;ll get this gift ♡</span>
                       </button>
                     ) : (
                       <button
                         disabled
-                        className="flex-1 py-3 px-4 rounded-2xl bg-cream-200 text-taupe-500 text-xs font-semibold cursor-not-allowed border border-cream-300 flex items-center justify-center gap-1.5"
+                        className="flex-1 py-3.5 px-4 rounded-2xl bg-cream-200 text-taupe-500 text-xs font-semibold cursor-not-allowed border border-cream-300 flex items-center justify-center gap-1.5"
                       >
                         <Lock className="w-3.5 h-3.5" />
                         <span>Already reserved ♡</span>
@@ -633,10 +653,10 @@ export default function GuestWishlistPage() {
           </div>
         )}
 
-        {/* Guest Help Footer */}
+        {/* Guest Reservation Management Footer */}
         <div className="p-6 bg-white rounded-3xl border border-cream-300 text-center space-y-2 max-w-xl mx-auto shadow-delicate">
           <p className="text-xs text-taupe-600">
-            Already reserved a gift and need to cancel or update your note?
+            Already reserved a gift and need to change your mind or update your note?
           </p>
           <a
             href="/reserve/manage"

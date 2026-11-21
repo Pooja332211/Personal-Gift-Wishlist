@@ -124,7 +124,7 @@ export default function ProfileSettingsPage() {
       <div className="min-h-screen bg-cream-100 flex flex-col">
         <Navbar />
         <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-rose-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-coral-500" />
         </div>
       </div>
     );
@@ -175,14 +175,14 @@ export default function ProfileSettingsPage() {
           </div>
 
           {successMsg && (
-            <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl flex items-center gap-2.5 text-xs">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="p-4 bg-mint-50 border border-mint-200 text-mint-800 rounded-2xl flex items-center gap-2.5 text-xs">
+              <CheckCircle2 className="w-4 h-4 text-mint-600 shrink-0" />
               <span>{successMsg}</span>
             </div>
           )}
 
           {errorMsg && (
-            <div className="p-3 text-xs bg-rose-50 border border-rose-200 text-rose-700 rounded-xl">
+            <div className="p-3 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-xl">
               {errorMsg}
             </div>
           )}
@@ -196,7 +196,7 @@ export default function ProfileSettingsPage() {
                   required
                   value={profile?.name || ''}
                   onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-rose-400 outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 outline-none"
                 />
               </div>
 
@@ -218,7 +218,7 @@ export default function ProfileSettingsPage() {
                   type="date"
                   value={profile?.birthday || ''}
                   onChange={(e) => setProfile({ ...profile, birthday: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
                 />
               </div>
 
@@ -227,7 +227,7 @@ export default function ProfileSettingsPage() {
                 <select
                   value={profile?.currency || 'USD'}
                   onChange={(e) => setProfile({ ...profile, currency: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
                 >
                   <option value="USD">USD ($)</option>
                   <option value="INR">INR (₹)</option>
@@ -245,7 +245,7 @@ export default function ProfileSettingsPage() {
                   placeholder="e.g. San Francisco"
                   value={profile?.location || ''}
                   onChange={(e) => setProfile({ ...profile, location: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
                 />
               </div>
             </div>
@@ -256,7 +256,7 @@ export default function ProfileSettingsPage() {
                 type="url"
                 value={profile?.avatar_url || ''}
                 onChange={(e) => setProfile({ ...profile, avatar_url: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
               />
             </div>
 
@@ -266,7 +266,7 @@ export default function ProfileSettingsPage() {
                 rows={3}
                 value={profile?.bio || ''}
                 onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
               />
             </div>
 
@@ -274,7 +274,7 @@ export default function ProfileSettingsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-6 py-2.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-soft flex items-center gap-1.5"
+                className="px-6 py-2.5 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft flex items-center gap-1.5"
               >
                 {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>Save Profile Changes</span>
@@ -286,18 +286,18 @@ export default function ProfileSettingsPage() {
         {/* Change Password Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 border border-cream-300 shadow-delicate space-y-4">
           <div className="flex items-center gap-2">
-            <Lock className="w-5 h-5 text-rose-500" />
+            <Lock className="w-5 h-5 text-coral-500" />
             <h3 className="font-serif text-xl font-bold text-ink-950">Security & Password</h3>
           </div>
 
           {passwordMsg && (
-            <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs">
+            <div className="p-3 bg-mint-50 border border-mint-200 text-mint-800 rounded-xl text-xs">
               {passwordMsg}
             </div>
           )}
 
           {passwordErr && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs">
+            <div className="p-3 bg-coral-50 border border-coral-200 text-coral-700 rounded-xl text-xs">
               {passwordErr}
             </div>
           )}
@@ -310,7 +310,7 @@ export default function ProfileSettingsPage() {
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
               />
             </div>
 
@@ -322,7 +322,7 @@ export default function ProfileSettingsPage() {
                 minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-rose-400 outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
               />
             </div>
 
@@ -345,7 +345,7 @@ export default function ProfileSettingsPage() {
           </div>
           <button
             onClick={handleLogout}
-            className="px-5 py-2.5 rounded-full border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            className="px-5 py-2.5 rounded-full border border-coral-200 bg-white text-coral-600 hover:bg-coral-50 text-xs font-semibold flex items-center gap-1.5 transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Log out</span>
