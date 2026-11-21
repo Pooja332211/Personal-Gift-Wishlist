@@ -1,0 +1,8 @@
+node_modules
+.next
+.DS_Store
+*.log
+data/giftwish.sqlite-shm
+data/giftwish.sqlite-wal
+public/uploads/*
+!public/uploads/.gitkeep

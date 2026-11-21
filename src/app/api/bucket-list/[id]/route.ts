@@ -1,0 +1,68 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getCurrentUserFromRequest } from '@/lib/auth';
+import { getDb } from '@/lib/db';
+
+export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+  const user = getCurrentUserFromRequest(req);
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const { id } = params;
+  const db = getDb();
+
+  const existing = db.prepare('SELECT id FROM bucket_list_items WHERE id = ? AND user_id = ?').get(id, user.id);
+  if (!existing) {
+    return NextResponse.json({ error: 'Item not found' }, { status: 404 });
+  }
+
+  try {
+    const data = await req.json();
+    const now = new Date().toISOString();
+
+    db.prepare(`
+      UPDATE bucket_list_items
+      SET title = COALESCE(?, title),
+          image_url = ?,
+          description = ?,
+          link = ?,
+          category = COALESCE(?, category),
+          estimated_cost = ?,
+          currency = COALESCE(?, currency),
+          status = COALESCE(?, status),
+          updated_at = ?
+      WHERE id = ? AND user_id = ?
+    `).run(
+      data.title ? data.title.trim() : null,
+      data.image_url || null,
+      data.description?.trim() || null,
+      data.link?.trim() || null,
+      data.category || null,
+      data.estimated_cost !== undefined && data.estimated_cost !== '' ? parseFloat(data.estimated_cost) : null,
+      data.currency || 'USD',
+      data.status || null,
+      now,
+      id,
+      user.id
+    );
+
+    const updated = db.prepare('SELECT * FROM bucket_list_items WHERE id = ?').get(id);
+    return NextResponse.json({ success: true, item: updated });
+  } catch (error: any) {
+    console.error('Update bucket list item error:', error);
+    return NextResponse.json({ error: 'Failed to update item' }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+  const user = getCurrentUserFromRequest(req);
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const { id } = params;
+  const db = getDb();
+
+  db.prepare('DELETE FROM bucket_list_items WHERE id = ? AND user_id = ?').run(id, user.id);
+  return NextResponse.json({ success: true, message: 'Item deleted' });
+}
