@@ -68,7 +68,7 @@ npm start
 ## Pre-Configured Demo Account for Pooja
 
 - **Email**: `pooja@giftwish.app`
-- **Password**: `pooja123`
+- **Password**: `p*****`
 - On the `/login` page, click the **"Click to fill Pooja's demo account credentials"** button for instant one-click login!
 
 ---
