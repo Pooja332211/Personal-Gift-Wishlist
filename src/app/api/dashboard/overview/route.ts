@@ -51,11 +51,55 @@ export async function GET(req: NextRequest) {
     SELECT COUNT(*) as count FROM bucket_list_items WHERE user_id = ?
   `).get(user.id) as { count: number };
 
+  // 4. Memory albums & recent family memories
+  const recentAlbums = db.prepare(`
+    SELECT 
+      a.*,
+      e.title as event_title,
+      e.slug as event_slug,
+      (SELECT COUNT(*) FROM memories m WHERE m.album_id = a.id) as total_memories,
+      (SELECT COUNT(*) FROM album_contributors ac WHERE ac.album_id = a.id) as total_contributors
+    FROM memory_albums a
+    LEFT JOIN events e ON a.event_id = e.id
+    WHERE a.user_id = ? 
+       OR a.id IN (SELECT album_id FROM album_contributors WHERE user_id = ? AND status = 'active')
+    ORDER BY a.updated_at DESC
+    LIMIT 4
+  `).all(user.id, user.id);
+
+  const recentMemories = db.prepare(`
+    SELECT 
+      m.*,
+      a.title as album_title,
+      a.share_token
+    FROM memories m
+    JOIN memory_albums a ON m.album_id = a.id
+    WHERE a.user_id = ? 
+       OR a.id IN (SELECT album_id FROM album_contributors WHERE user_id = ? AND status = 'active')
+    ORDER BY m.created_at DESC
+    LIMIT 6
+  `).all(user.id, user.id);
+
+  const totalAlbumsCount = db.prepare(`
+    SELECT COUNT(*) as count FROM memory_albums WHERE user_id = ?
+  `).get(user.id) as { count: number };
+
+  const totalMemoriesCount = db.prepare(`
+    SELECT COUNT(*) as count 
+    FROM memories m
+    JOIN memory_albums a ON m.album_id = a.id
+    WHERE a.user_id = ?
+  `).get(user.id) as { count: number };
+
   return NextResponse.json({
     user,
     events,
     recentWishes,
     bucketList,
     bucketTotal: bucketTotal?.count || 0,
+    recentAlbums,
+    recentMemories,
+    totalAlbumsCount: totalAlbumsCount?.count || 0,
+    totalMemoriesCount: totalMemoriesCount?.count || 0,
   });
 }

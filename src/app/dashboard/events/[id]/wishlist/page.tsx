@@ -8,6 +8,12 @@ import ShareModal from '@/components/ShareModal';
 import AddEditGiftModal from '@/components/AddEditGiftModal';
 import { getEventTheme } from '@/lib/eventThemes';
 import {
+  FlowerIcon,
+  BotanicalSprig,
+  FloralCorner,
+  FloralDivider,
+} from '@/components/FloralDecorations';
+import {
   Plus,
   Share2,
   ExternalLink,
@@ -26,6 +32,12 @@ import {
   ArrowLeft,
   Coins,
   Filter,
+  MapPin,
+  Settings,
+  Camera,
+  Users,
+  Mail,
+  Eye,
 } from 'lucide-react';
 
 const ASPECT_STYLES = [
@@ -48,6 +60,7 @@ export default function WishlistBuilderPage() {
   const [editingItem, setEditingItem] = useState<any>(null);
   const [seeding, setSeeding] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [memoryAlbum, setMemoryAlbum] = useState<any>(null);
 
   const fetchData = async () => {
     if (!eventId) return;
@@ -67,10 +80,37 @@ export default function WishlistBuilderPage() {
 
       setEvent(eventData.event);
       setItems(itemsData.items || []);
+      setMemoryAlbum(eventData.memoryAlbum || null);
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCreateMemoryAlbum = async () => {
+    if (!event) return;
+    try {
+      const res = await fetch('/api/memories/albums', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: `${event.title} Memories`,
+          event_id: event.id,
+          album_type: event.event_type || 'everyday',
+          album_date: event.event_date,
+          cover_image: event.cover_image,
+          privacy: 'shared_link',
+          allow_guest_uploads: 1,
+          seed_demo: true,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMemoryAlbum(data.album);
+      }
+    } catch (err) {
+      console.error('Error creating linked memory album:', err);
     }
   };
 
@@ -160,6 +200,19 @@ export default function WishlistBuilderPage() {
     return items.filter((i) => i.category === selectedCategory);
   }, [items, selectedCategory]);
 
+  const countdown = useMemo(() => {
+    if (!event?.event_date) return '';
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(event.event_date);
+    target.setHours(0, 0, 0, 0);
+    const diff = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    if (diff === 0) return 'Today!';
+    if (diff === 1) return 'Tomorrow';
+    if (diff < 0) return 'Celebrated ♡';
+    return `${diff} days away`;
+  }, [event?.event_date]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-cream-100 flex flex-col">
@@ -178,7 +231,7 @@ export default function WishlistBuilderPage() {
   const theme = getEventTheme(event?.event_type);
 
   return (
-    <div className="min-h-screen bg-cream-100 flex flex-col">
+    <div className="min-h-screen bg-floral-ivory flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
@@ -186,7 +239,7 @@ export default function WishlistBuilderPage() {
         <div className="flex items-center justify-between">
           <a
             href="/dashboard/events"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-taupe-600 hover:text-ink-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-floral-text/75 hover:text-floral-berry transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to all celebrations</span>
@@ -196,70 +249,123 @@ export default function WishlistBuilderPage() {
             href={`/w/${event?.slug}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-coral-600 hover:text-coral-700 bg-white border border-cream-300 px-4 py-2 rounded-full shadow-delicate hover:shadow-soft transition-all"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-floral-berry hover:text-plum-900 bg-white border border-floral-petal px-4 py-2 rounded-full shadow-delicate hover:shadow-soft transition-all"
           >
+            <FlowerIcon className="w-3.5 h-3.5 text-floral-dusty" />
             <span>Preview Guest Moodboard</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
 
         {/* Hero Moodboard Header Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-300 shadow-delicate flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="flex gap-5 items-center">
-            {event?.cover_image && (
+        <div className="bg-white rounded-3xl sm:rounded-4xl border border-floral-petal shadow-delicate overflow-hidden relative">
+          {event?.cover_image && (
+            <div className="h-56 sm:h-72 relative overflow-hidden bg-floral-petal/30 group">
               <img
                 src={event.cover_image}
                 alt={event.title}
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-cream-300 shadow-delicate shrink-0"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
               />
-            )}
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`text-xs uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full border ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}>
-                  {event?.event_type} Registry
+              <div className={`absolute inset-0 bg-gradient-to-t ${theme.gradientOverlay}`} />
+
+              <FloralCorner className="absolute top-4 right-4 w-16 h-16 text-white/35 pointer-events-none" />
+
+              {/* Badges on Cover */}
+              <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                <span className={`text-[11px] font-semibold tracking-wider uppercase px-3.5 py-1 rounded-full backdrop-blur-md shadow-delicate border ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}>
+                  {event.event_type} Registry
                 </span>
-                <span className="text-xs text-taupe-400">•</span>
-                <span className="text-xs text-taupe-500 font-medium">
-                  {new Date(event?.event_date).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })}
-                </span>
-                <span className="text-xs text-taupe-400">•</span>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-butter-100 text-butter-700 border border-butter-200">
-                  {eventCurrency}
+
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm text-floral-text shadow-delicate flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-floral-dusty" />
+                  <span>{countdown}</span>
                 </span>
               </div>
-              <h1 className="font-serif text-2xl sm:text-4xl font-bold text-ink-950">
-                {event?.title}
-              </h1>
-              <p className="text-xs sm:text-sm text-taupe-600">
-                {items.length} wishes pinned • {totalReserved} reserved by guests ♡
-              </p>
+
+              {/* Title & Info on Cover */}
+              <div className="absolute bottom-5 left-5 right-5 text-white">
+                <h1 className="font-serif text-3xl sm:text-5xl font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] leading-tight">
+                  {event.title}
+                </h1>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-white/90 font-medium mt-1.5 drop-shadow">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 text-floral-petal" />
+                    <span>
+                      {new Date(event.event_date).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
+                    </span>
+                  </span>
+                  {event.location && (
+                    <span className="flex items-center gap-1">
+                      <span>•</span>
+                      <MapPin className="w-3.5 h-3.5 text-floral-petal" />
+                      <span>{event.location}</span>
+                    </span>
+                  )}
+                  <span>•</span>
+                  <span>{eventCurrency} Currency</span>
+                </div>
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Top Actions */}
-          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-            <button
-              onClick={() => {
-                setEditingItem(null);
-                setAddGiftModalOpen(true);
-              }}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-semibold shadow-soft hover:shadow-soft-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add a Wish ♡</span>
-            </button>
+          {/* Action & Stats Bar below cover */}
+          <div className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white">
+            {!event?.cover_image && (
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`text-xs uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full border ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}>
+                    {event?.event_type} Registry
+                  </span>
+                  <span className="text-xs text-floral-text/75 font-medium">{countdown}</span>
+                </div>
+                <h1 className="font-serif text-2xl sm:text-3xl font-bold text-floral-text">
+                  {event?.title}
+                </h1>
+              </div>
+            )}
 
-            <button
-              onClick={() => setShareModalOpen(true)}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-cream-100 hover:bg-cream-200 text-ink-900 border border-cream-300 text-xs sm:text-sm font-semibold shadow-delicate transition-all"
-            >
-              <Share2 className="w-4 h-4 text-coral-500" />
-              <span>Share Moodboard</span>
-            </button>
+            <div className="flex items-center gap-2 sm:gap-3 text-xs text-floral-text/75 font-medium">
+              <span className="px-3 py-1.5 rounded-full bg-floral-petal/50 border border-floral-petal text-floral-text font-semibold flex items-center gap-1">
+                <FlowerIcon className="w-3 h-3 text-floral-dusty" />
+                <span>{items.length} {items.length === 1 ? 'wish pinned' : 'wishes pinned'}</span>
+              </span>
+              <span className="px-3 py-1.5 rounded-full bg-floral-petal border border-floral-rose/30 text-floral-berry font-semibold">
+                {totalReserved} reserved by loved ones ♡
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+              <button
+                onClick={() => {
+                  setEditingItem(null);
+                  setAddGiftModalOpen(true);
+                }}
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-floral-berry via-floral-dusty to-floral-berry hover:from-floral-dusty hover:to-floral-berry text-white text-xs sm:text-sm font-semibold shadow-soft hover:shadow-soft-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add a Wish ♡</span>
+              </button>
+
+              <button
+                onClick={() => setShareModalOpen(true)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-white hover:bg-floral-petal/30 text-floral-text border border-floral-petal text-xs sm:text-sm font-semibold shadow-delicate transition-all"
+              >
+                <Share2 className="w-4 h-4 text-floral-dusty" />
+                <span>Share</span>
+              </button>
+
+              <a
+                href={`/dashboard/events/${event?.id}/edit`}
+                className="p-3 rounded-full bg-white hover:bg-floral-petal/30 text-floral-text/70 border border-floral-petal transition-colors shadow-delicate"
+                title="Edit Event Details"
+              >
+                <Settings className="w-4 h-4" />
+              </a>
+            </div>
           </div>
         </div>
 
@@ -288,6 +394,106 @@ export default function WishlistBuilderPage() {
                 className="text-[11px] font-semibold text-taupe-600 hover:text-coral-600 bg-white border border-cream-300 px-3 py-1.5 rounded-full transition-colors"
               >
                 Remove Starter Ideas
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Celebration Digital Invitation & Story Page Card */}
+        <div className="rounded-2xl p-5 bg-gradient-to-r from-floral-butter/40 via-white to-floral-petal/30 border border-floral-rose/30 shadow-delicate flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-full bg-floral-petal text-floral-berry flex items-center justify-center flex-shrink-0 shadow-delicate">
+              <Mail className="w-5 h-5 text-floral-berry" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-serif font-bold text-base text-floral-text">
+                  Personalized Digital Invitation & Story Page 💌
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-floral-butter text-amber-900 font-bold text-[10px]">
+                  Custom Website ✿
+                </span>
+              </div>
+              <p className="text-xs text-floral-dusty mt-0.5">
+                A personalized celebration page with your journey story, photo gallery, schedule, RSVP form & wishlist.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <a
+              href={`/dashboard/events/${eventId}/invitation`}
+              className="px-4 py-2.5 rounded-full bg-floral-berry text-white text-xs font-bold shadow-delicate hover:bg-floral-dusty transition-all flex items-center gap-1.5"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Customize Invitation 💌</span>
+            </a>
+
+            {event?.slug && (
+              <a
+                href={`/i/${event.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 rounded-full bg-white hover:bg-floral-petal border border-floral-rose/30 text-floral-text text-xs font-bold shadow-delicate transition-all flex items-center gap-1"
+                title="Preview Live Invitation"
+              >
+                <Eye className="w-3.5 h-3.5 text-floral-dusty" />
+                <span>Preview</span>
+              </a>
+            )}
+
+            <a
+              href={`/dashboard/events/${eventId}/rsvps`}
+              className="px-4 py-2.5 rounded-full bg-white hover:bg-floral-petal border border-floral-rose/30 text-floral-text text-xs font-bold shadow-delicate transition-all flex items-center gap-1"
+            >
+              <Users className="w-3.5 h-3.5 text-floral-dusty" />
+              <span>RSVPs</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Connected Shared Memories Album Card */}
+        <div className="rounded-2xl p-5 bg-gradient-to-r from-floral-petal/50 via-white to-floral-petal/30 border border-floral-rose/30 shadow-delicate flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-full bg-floral-petal text-floral-berry flex items-center justify-center flex-shrink-0 shadow-delicate">
+              <Camera className="w-5 h-5 text-floral-dusty" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-serif font-bold text-base text-floral-text">
+                  Shared Celebration Memories 📸
+                </h3>
+                {memoryAlbum && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-floral-sage text-floral-botanical font-bold text-[10px]">
+                    Album Active ✿
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-floral-dusty mt-0.5">
+                {memoryAlbum
+                  ? `Connected to "${memoryAlbum.title}" (${memoryAlbum.total_memories || 0} photos & videos shared by loved ones).`
+                  : 'Collect all the photos and videos taken by family and friends during this celebration in one shared album!'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {memoryAlbum ? (
+              <a
+                href={`/dashboard/memories/${memoryAlbum.id}`}
+                className="px-5 py-2.5 rounded-full bg-floral-berry text-white text-xs font-bold shadow-delicate hover:bg-floral-dusty transition-all flex items-center gap-1.5"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>Open Memory Album →</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={handleCreateMemoryAlbum}
+                className="px-5 py-2.5 rounded-full bg-floral-berry text-white text-xs font-bold shadow-delicate hover:bg-floral-dusty transition-all flex items-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Create Shared Photo Album</span>
               </button>
             )}
           </div>
@@ -330,7 +536,7 @@ export default function WishlistBuilderPage() {
                   setEditingItem(null);
                   setAddGiftModalOpen(true);
                 }}
-                className="w-full sm:w-auto px-6 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft"
+                className="w-full sm:w-auto px-6 py-3 rounded-full bg-gradient-to-r from-[#B03362] via-[#C2425A] to-[#8E224B] hover:from-[#8E224B] hover:to-[#B03362] text-white text-xs font-semibold shadow-soft"
               >
                 Pin My First Wish ♡
               </button>
@@ -344,20 +550,20 @@ export default function WishlistBuilderPage() {
             </div>
           </div>
         ) : (
-          <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
+          <div className="columns-2 sm:columns-2 md:columns-3 lg:columns-4 gap-3 sm:gap-4 space-y-3 sm:space-y-4">
             {/* First Pin: "Add a Wish" Interactive Pin */}
             <div
               onClick={() => {
                 setEditingItem(null);
                 setAddGiftModalOpen(true);
               }}
-              className="break-inside-avoid group cursor-pointer rounded-3xl border-2 border-dashed border-peach-300 hover:border-coral-500 bg-peach-50/40 hover:bg-peach-50/80 p-8 flex flex-col items-center justify-center text-center transition-all duration-300 min-h-[220px] shadow-delicate hover:shadow-soft"
+              className="break-inside-avoid group cursor-pointer rounded-3xl border-2 border-dashed border-peach-300 hover:border-coral-500 bg-peach-50/40 hover:bg-peach-50/80 p-5 sm:p-8 flex flex-col items-center justify-center text-center transition-all duration-300 min-h-[260px] sm:min-h-[290px] shadow-delicate hover:shadow-soft"
             >
-              <div className="w-14 h-14 rounded-full bg-white border border-peach-200 text-coral-500 flex items-center justify-center shadow-delicate group-hover:scale-110 transition-transform mb-3">
-                <Plus className="w-7 h-7" />
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white border border-peach-200 text-coral-500 flex items-center justify-center shadow-delicate group-hover:scale-110 transition-transform mb-3">
+                <Plus className="w-6 h-6 sm:w-7 sm:h-7" />
               </div>
-              <h3 className="font-serif font-bold text-ink-900 text-base">Pin a New Wish</h3>
-              <p className="text-xs text-taupe-500 mt-1 max-w-[180px]">
+              <h3 className="font-serif font-bold text-ink-900 text-sm sm:text-base">Pin a New Wish</h3>
+              <p className="text-[11px] sm:text-xs text-taupe-500 mt-1 max-w-[180px]">
                 Add something you truly desire for this celebration ♡
               </p>
             </div>

@@ -16,7 +16,15 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     return NextResponse.json({ error: 'Event not found' }, { status: 404 });
   }
 
-  return NextResponse.json({ event });
+  const memoryAlbum = db.prepare(`
+    SELECT id, title, cover_image, share_token,
+      (SELECT COUNT(*) FROM memories WHERE album_id = memory_albums.id) as total_memories
+    FROM memory_albums
+    WHERE event_id = ?
+    LIMIT 1
+  `).get(id);
+
+  return NextResponse.json({ event, memoryAlbum: memoryAlbum || null });
 }
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {

@@ -197,6 +197,28 @@ export const EVENT_THEMES: Record<string, EventTheme> = {
       },
     ],
   },
+  Retirement: {
+    type: 'Retirement',
+    badgeBg: 'bg-butter-100',
+    badgeText: 'text-butter-700',
+    badgeBorder: 'border-butter-200',
+    accentBg: 'bg-coral-500',
+    accentText: 'text-coral-600',
+    cardBorder: 'hover:border-butter-300',
+    gradientOverlay: 'from-black/75 via-black/30 to-transparent',
+    heroTint: 'from-butter-50/80 via-peach-50/40 to-cream-100',
+    tagline: 'Celebrating a lifetime of achievements and golden horizons',
+    covers: [
+      {
+        name: 'Golden Coastal Sunset',
+        url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
+      },
+      {
+        name: 'Travel Luggage & Adventure Map',
+        url: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&q=80',
+      },
+    ],
+  },
   Other: {
     type: 'Other',
     badgeBg: 'bg-cream-200',

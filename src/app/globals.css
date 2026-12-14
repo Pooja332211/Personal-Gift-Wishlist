@@ -5,8 +5,8 @@
 @tailwind utilities;
 
 :root {
-  --background: #FAF8F4;
-  --foreground: #251D18;
+  --background: #FFFDF9;
+  --foreground: #493743;
 }
 
 body {
@@ -22,20 +22,20 @@ h1, h2, h3, h4, .font-serif {
   font-family: 'Playfair Display', Georgia, Cambria, serif;
 }
 
-/* Custom delicate scrollbar */
+/* Custom delicate floral scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #FAF8F4;
+  background: #FFFDF9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D8CDC0;
+  background: #E9A8C0;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B8A999;
+  background: #C87997;
 }
 
 /* Micro-animations */
@@ -55,7 +55,7 @@ h1, h2, h3, h4, .font-serif {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.04);
+    transform: scale(1.03);
   }
 }
 
@@ -64,10 +64,28 @@ h1, h2, h3, h4, .font-serif {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.25);
+    transform: scale(1.22);
   }
   100% {
     transform: scale(1);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.5deg);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(6px) rotate(-0.5deg);
   }
 }
 
@@ -76,42 +94,69 @@ h1, h2, h3, h4, .font-serif {
 }
 
 .animate-gentle-pulse {
-  animation: pulseGently 3s ease-in-out infinite;
+  animation: pulseGently 3.5s ease-in-out infinite;
 }
 
 .animate-heart-pop {
-  animation: heartPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: heartPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 7s ease-in-out infinite;
+}
+
+/* Reduced motion preference support */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Pinterest-style Masonry Utilities */
 .masonry-columns {
-  column-count: 1;
-  column-gap: 1.25rem;
+  column-count: 2;
+  column-gap: 0.75rem;
 }
 
 @media (min-width: 640px) {
   .masonry-columns {
     column-count: 2;
+    column-gap: 1rem;
   }
 }
 
 @media (min-width: 900px) {
   .masonry-columns {
     column-count: 3;
+    column-gap: 1.25rem;
   }
 }
 
 @media (min-width: 1200px) {
   .masonry-columns {
     column-count: 4;
+    column-gap: 1.25rem;
   }
 }
 
 .masonry-item {
   break-inside: avoid;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.75rem;
   display: inline-block;
   width: 100%;
+}
+
+@media (min-width: 640px) {
+  .masonry-item {
+    margin-bottom: 1.25rem;
+  }
 }
 
 /* Delicate subtle transitions */
@@ -128,6 +173,6 @@ h1, h2, h3, h4, .font-serif {
 
 /* Selection highlight */
 ::selection {
-  background-color: #FBD4CC;
-  color: #251D18;
+  background-color: #F9E8EF;
+  color: #8E224B;
 }

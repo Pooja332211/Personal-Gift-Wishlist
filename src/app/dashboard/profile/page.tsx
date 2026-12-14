@@ -22,8 +22,31 @@ export default function ProfileSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [passwordSaving, setPasswordSaving] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAvatar(true);
+    setErrorMsg('');
+    try {
+      const data = new FormData();
+      data.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: data });
+      const resJson = await res.json();
+      if (res.ok && resJson.url) {
+        setProfile((prev: any) => ({ ...prev, avatar_url: resJson.url }));
+      } else {
+        setErrorMsg(resJson.error || 'Failed to upload avatar');
+      }
+    } catch {
+      setErrorMsg('Error uploading avatar');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   // Password fields
   const [currentPassword, setCurrentPassword] = useState('');
@@ -148,18 +171,37 @@ export default function ProfileSettingsPage() {
         {/* Profile Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 border border-cream-300 shadow-delicate space-y-6">
           <div className="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-cream-200 text-center sm:text-left">
-            <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-coral-200 shadow-delicate bg-cream-200 shrink-0">
-              {profile?.avatar_url ? (
-                <img
-                  src={profile.avatar_url}
-                  alt={profile.name}
-                  className="w-full h-full object-cover"
+            <div className="relative group shrink-0">
+              <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-coral-200 shadow-delicate bg-cream-200">
+                {profile?.avatar_url ? (
+                  <img
+                    src={profile.avatar_url}
+                    alt={profile.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-taupe-400">
+                    <User className="w-10 h-10" />
+                  </div>
+                )}
+              </div>
+              <label className="absolute inset-0 rounded-full bg-black/40 text-white flex flex-col items-center justify-center text-[10px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                {uploadingAvatar ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    <Camera className="w-5 h-5 mb-0.5" />
+                    <span>Upload</span>
+                  </>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                  disabled={uploadingAvatar}
+                  className="hidden"
                 />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-taupe-400">
-                  <User className="w-10 h-10" />
-                </div>
-              )}
+              </label>
             </div>
 
             <div className="space-y-1">
@@ -251,13 +293,31 @@ export default function ProfileSettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Avatar Image URL</label>
-              <input
-                type="url"
-                value={profile?.avatar_url || ''}
-                onChange={(e) => setProfile({ ...profile, avatar_url: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
-              />
+              <label className="text-xs font-semibold text-ink-900">Avatar Photo</label>
+              <div className="flex flex-col sm:flex-row items-center gap-2">
+                <input
+                  type="url"
+                  placeholder="https://... or upload photo from device"
+                  value={profile?.avatar_url || ''}
+                  onChange={(e) => setProfile({ ...profile, avatar_url: e.target.value })}
+                  className="w-full sm:flex-1 px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 outline-none"
+                />
+                <label className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white hover:bg-cream-100 text-ink-900 border border-cream-300 text-xs font-semibold cursor-pointer shadow-delicate flex items-center justify-center gap-1.5 transition-colors shrink-0">
+                  {uploadingAvatar ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-coral-500" />
+                  ) : (
+                    <Camera className="w-3.5 h-3.5 text-coral-500" />
+                  )}
+                  <span>{uploadingAvatar ? 'Uploading...' : 'Upload Avatar'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarUpload}
+                    disabled={uploadingAvatar}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
 
             <div className="space-y-1.5">
@@ -274,7 +334,7 @@ export default function ProfileSettingsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-6 py-2.5 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs font-semibold shadow-soft flex items-center gap-1.5"
+                className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#B03362] via-[#C2425A] to-[#8E224B] hover:from-[#8E224B] hover:to-[#B03362] text-white text-xs font-semibold shadow-soft hover:shadow-soft-lg flex items-center gap-1.5 transition-all"
               >
                 {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>Save Profile Changes</span>

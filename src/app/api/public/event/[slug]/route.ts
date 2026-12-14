@@ -42,6 +42,14 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
     remaining: Math.max(0, (item.quantity_desired || 1) - (item.quantity_reserved || 0)),
   }));
 
+  const memoryAlbum = db.prepare(`
+    SELECT id, title, cover_image, share_token, allow_guest_uploads,
+      (SELECT COUNT(*) FROM memories WHERE album_id = memory_albums.id) as total_memories
+    FROM memory_albums
+    WHERE event_id = ? AND privacy != 'private'
+    LIMIT 1
+  `).get(event.id);
+
   return NextResponse.json({
     event: {
       id: event.id,
@@ -58,5 +66,6 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
       owner_avatar: event.owner_avatar,
     },
     items: sanitizedItems,
+    memoryAlbum: memoryAlbum || null,
   });
 }

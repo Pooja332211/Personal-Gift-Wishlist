@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { PRESET_GIFT_IMAGES } from '@/lib/eventThemes';
+import { FlowerIcon, BotanicalSprig } from '@/components/FloralDecorations';
 import {
   X,
   Upload,
@@ -243,74 +244,80 @@ export default function AddEditGiftModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-ink-950/45 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-soft-xl border border-cream-300 relative my-6 max-h-[92vh] overflow-y-auto">
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full text-taupe-400 hover:text-ink-900 hover:bg-cream-100 transition-colors"
-        >
-          <X className="w-5 h-5" />
-        </button>
+      <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-soft-xl border border-floral-rose/30 relative my-auto overflow-hidden animate-fade-in">
+        
+        {/* Modal Header (Fixed) */}
+        <div className="p-5 sm:px-8 sm:pt-6 sm:pb-4 border-b border-floral-rose/20 shrink-0 relative bg-white">
+          <button
+            onClick={onClose}
+            className="absolute top-5 right-5 p-2 rounded-full text-floral-text/50 hover:text-floral-text hover:bg-floral-petal/30 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
 
-        <div className="space-y-1 mb-6">
-          <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold flex items-center gap-1.5">
-            <Heart className="w-3.5 h-3.5 fill-coral-500/20" />
-            <span>{initialData ? 'Update Gift' : 'Curate Wishlist Item'}</span>
-          </span>
-          <h3 className="font-serif text-2xl sm:text-3xl font-bold text-ink-950">
-            {initialData ? 'Edit Gift Details' : 'Add Something You Truly Love ♡'}
-          </h3>
-          <p className="text-xs sm:text-sm text-taupe-600">
-            Save clear details, notes, and preferences so your guests know exactly what you want.
-          </p>
+          <div className="space-y-1 pr-8">
+            <span className="text-xs uppercase tracking-widest text-floral-dusty font-semibold flex items-center gap-1.5">
+              <FlowerIcon className="w-4 h-4 text-floral-dusty" />
+              <span>{initialData ? 'Update Gift' : 'Curate Wishlist Item ✿'}</span>
+            </span>
+            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-floral-text">
+              {initialData ? 'Edit Gift Details' : 'Add Something You Truly Love ♡'}
+            </h3>
+            <p className="text-xs sm:text-sm text-floral-text/75 italic font-serif">
+              &ldquo;Little wishes. Beautiful moments.&rdquo; Save details, notes, and preferences for your guests.
+            </p>
+          </div>
         </div>
 
         {error && (
-          <div className="p-3 mb-4 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-2xl">
+          <div className="mx-6 sm:mx-8 mt-4 p-3 text-xs bg-red-50 border border-red-200 text-red-800 rounded-2xl">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Product Link + Auto Fetch */}
-          <div className="p-4 bg-cream-50 rounded-2xl border border-cream-200 space-y-2">
-            <label className="text-xs font-semibold text-ink-900">
-              Have an online store link? (Optional)
-            </label>
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <LinkIcon className="absolute left-3.5 top-3 w-4 h-4 text-taupe-400" />
-                <input
-                  type="url"
-                  placeholder="Paste URL (Amazon, Sephora, Zara, Etsy, etc.)"
-                  value={formData.product_url || ''}
-                  onChange={(e) => setFormData({ ...formData, product_url: e.target.value })}
-                  className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-cream-300 bg-white text-xs sm:text-sm focus:border-coral-400 outline-none"
-                />
+        {/* Scrollable Form Body */}
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
+          <div className="p-6 sm:p-8 space-y-5 overflow-y-auto flex-1">
+            {/* Product Link + Auto Fetch */}
+            <div className="p-4 bg-floral-petal/25 rounded-2xl border border-floral-rose/25 space-y-2">
+              <label className="text-xs font-semibold text-floral-text">
+                Have an online store link? (Optional)
+              </label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <LinkIcon className="absolute left-3.5 top-3 w-4 h-4 text-floral-text/45" />
+                  <input
+                    type="url"
+                    placeholder="Paste URL (Amazon, Sephora, Zara, Etsy, etc.)"
+                    value={formData.product_url || ''}
+                    onChange={(e) => setFormData({ ...formData, product_url: e.target.value })}
+                    className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-floral-rose/25 bg-white text-xs sm:text-sm focus:border-floral-rose outline-none text-floral-text"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAutoFetch}
+                  disabled={scraping || !formData.product_url}
+                  className="px-4 py-2.5 rounded-xl bg-floral-petal hover:bg-floral-petal/80 text-floral-berry text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 transition-all border border-floral-rose/30 shrink-0"
+                >
+                  {scraping ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-floral-berry" /> Fetching...
+                    </>
+                  ) : (
+                    <>
+                      <FlowerIcon className="w-3.5 h-3.5 text-floral-berry" /> Autofill
+                    </>
+                  )}
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleAutoFetch}
-                disabled={scraping || !formData.product_url}
-                className="px-4 py-2.5 rounded-xl bg-peach-100 hover:bg-peach-200 text-ink-900 text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 transition-all border border-peach-200 shrink-0"
-              >
-                {scraping ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-coral-500" /> Fetching...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-3.5 h-3.5 text-coral-500" /> Autofill
-                  </>
-                )}
-              </button>
             </div>
-          </div>
 
           {/* Title & Brand */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2 space-y-1.5">
               <label className="text-xs font-semibold text-ink-900">
-                Gift Name <span className="text-coral-500">*</span>
+                Gift Name <span className="text-floral-berry">*</span>
               </label>
               <input
                 type="text"
@@ -318,17 +325,17 @@ export default function AddEditGiftModal({
                 placeholder="e.g. Stoneware Ceramic Teapot & Cups"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
+                className="w-full px-4 py-2.5 rounded-xl border border-floral-rose/25 bg-floral-ivory/60 text-sm focus:border-floral-rose focus:bg-white outline-none transition-all text-floral-text"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">Brand or Store</label>
+              <label className="text-xs font-semibold text-floral-text">Brand or Store</label>
               <input
                 type="text"
                 placeholder="e.g. Ceramic Workshop"
                 value={formData.brand || ''}
                 onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-floral-rose/25 bg-floral-ivory/60 text-sm focus:border-floral-rose focus:bg-white outline-none text-floral-text"
               />
             </div>
           </div>
@@ -336,11 +343,11 @@ export default function AddEditGiftModal({
           {/* Photo / Product Image Selector with Quick Presets */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-ink-900">Photo / Product Image</label>
+              <label className="text-xs font-semibold text-floral-text">Photo / Product Image</label>
               <button
                 type="button"
                 onClick={() => setShowPresetPicker(!showPresetPicker)}
-                className="text-[11px] font-semibold text-coral-600 hover:text-coral-700 underline"
+                className="text-[11px] font-semibold text-floral-berry hover:text-floral-dusty underline"
               >
                 {showPresetPicker ? 'Hide instant photo presets' : 'Browse instant photo presets'}
               </button>
@@ -348,8 +355,8 @@ export default function AddEditGiftModal({
 
             {/* Instant Preset Picker Drawer */}
             {showPresetPicker && (
-              <div className="p-3 bg-cream-50 rounded-2xl border border-cream-200 space-y-2">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-taupe-500 block">
+              <div className="p-3 bg-floral-petal/25 rounded-2xl border border-floral-rose/25 space-y-2">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-floral-dusty block">
                   Select an aesthetic gift photo:
                 </span>
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -559,19 +566,21 @@ export default function AddEditGiftModal({
             />
           </div>
 
-          {/* Action buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-cream-300">
+          </div>
+
+          {/* Sticky Modal Footer */}
+          <div className="p-4 sm:px-8 bg-floral-petal/20 border-t border-floral-rose/20 shrink-0 flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-full border border-cream-300 text-taupe-700 text-xs font-semibold hover:bg-cream-100 transition-colors"
+              className="px-5 py-2.5 rounded-full border border-floral-rose/30 text-floral-text/75 text-xs font-semibold hover:bg-floral-petal/30 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-7 py-3 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-2 disabled:opacity-50"
+              className="px-7 py-3 rounded-full bg-gradient-to-r from-floral-berry via-[#A12B56] to-floral-dusty hover:from-floral-dusty hover:to-floral-berry text-white text-xs sm:text-sm font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-2 disabled:opacity-50"
             >
               {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{initialData ? 'Save Changes' : 'Add to Wishlist ♡'}</span>

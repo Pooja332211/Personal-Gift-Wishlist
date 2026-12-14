@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { getEventTheme, EVENT_THEMES } from '@/lib/eventThemes';
+import { FlowerIcon, BotanicalSprig } from '@/components/FloralDecorations';
 import {
   Calendar,
   Image as ImageIcon,
@@ -25,6 +26,7 @@ const EVENT_TYPES = [
   'Baby shower',
   'Graduation',
   'Housewarming',
+  'Retirement',
   'Festival',
   'Other',
 ];
@@ -44,7 +46,30 @@ export default function NewEventPage() {
   );
   const [isPublic, setIsPublic] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [error, setError] = useState('');
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingCover(true);
+    setError('');
+    try {
+      const data = new FormData();
+      data.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: data });
+      const resJson = await res.json();
+      if (res.ok && resJson.url) {
+        setCoverImage(resJson.url);
+      } else {
+        setError(resJson.error || 'Failed to upload cover image');
+      }
+    } catch {
+      setError('Error uploading cover photo');
+    } finally {
+      setUploadingCover(false);
+    }
+  };
 
   // Handle changing event type - also update preset cover options
   const handleTypeChange = (newType: string) => {
@@ -98,41 +123,41 @@ export default function NewEventPage() {
   };
 
   return (
-    <div className="min-h-screen bg-cream-100 flex flex-col">
+    <div className="min-h-screen bg-floral-ivory flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
         <a
           href="/dashboard/events"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-taupe-600 hover:text-ink-900 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-floral-text/75 hover:text-floral-text transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to all celebrations</span>
         </a>
 
         <div className="space-y-1">
-          <span className="text-xs uppercase tracking-widest text-coral-500 font-semibold flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Celebrate Life Milestones</span>
+          <span className="text-xs uppercase tracking-widest text-floral-dusty font-semibold flex items-center gap-1.5">
+            <BotanicalSprig className="w-4 h-4 text-floral-botanical" />
+            <span>Celebrate Life Milestones ✿</span>
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink-950">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-floral-text">
             Create an Event Registry
           </h1>
-          <p className="text-sm text-taupe-600">
-            Set up your celebration, pick a theme, and get a unique link to share with loved ones.
+          <p className="text-sm text-floral-text/75 italic font-serif">
+            &ldquo;Every celebration deserves a little magic.&rdquo; Set up your celebration, pick a theme, and invite your guests.
           </p>
         </div>
 
         {error && (
-          <div className="p-3.5 text-xs bg-coral-50 border border-coral-200 text-coral-700 rounded-2xl">
+          <div className="p-3.5 text-xs bg-red-50 border border-red-200 text-red-800 rounded-2xl">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Card: Celebration Type Selector */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-300 shadow-delicate space-y-4">
-            <label className="text-xs font-semibold uppercase tracking-wider text-taupe-500 block">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-floral-rose/30 shadow-delicate space-y-4">
+            <label className="text-xs font-semibold uppercase tracking-wider text-floral-dusty block">
               1. Choose Celebration Type
             </label>
             <div className="flex flex-wrap gap-2">
@@ -145,8 +170,8 @@ export default function NewEventPage() {
                     onClick={() => handleTypeChange(t)}
                     className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
                       isSelected
-                        ? 'bg-ink-900 text-white shadow-delicate ring-2 ring-coral-300'
-                        : 'bg-cream-100 hover:bg-cream-200 text-taupe-700 border border-cream-300'
+                        ? 'bg-gradient-to-r from-floral-berry to-floral-dusty text-white shadow-delicate ring-2 ring-floral-rose/50'
+                        : 'bg-floral-petal/30 hover:bg-floral-petal text-floral-text border border-floral-rose/30'
                     }`}
                   >
                     {t}
@@ -154,20 +179,20 @@ export default function NewEventPage() {
                 );
               })}
             </div>
-            <p className="text-xs text-taupe-500 italic">
+            <p className="text-xs text-floral-text/70 italic font-serif">
               Theme: {currentTheme.tagline}
             </p>
           </div>
 
           {/* Card: Event Core Information */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-300 shadow-delicate space-y-6">
-            <label className="text-xs font-semibold uppercase tracking-wider text-taupe-500 block">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-floral-rose/30 shadow-delicate space-y-6">
+            <label className="text-xs font-semibold uppercase tracking-wider text-floral-dusty block">
               2. Event Details
             </label>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">
-                Celebration Name <span className="text-coral-500">*</span>
+              <label className="text-xs font-semibold text-floral-text">
+                Celebration Name <span className="text-floral-berry">*</span>
               </label>
               <input
                 type="text"
@@ -175,30 +200,30 @@ export default function NewEventPage() {
                 placeholder="e.g. Maya's 28th Birthday, Summer Housewarming, Our Wedding Registry"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none transition-all"
+                className="w-full px-4 py-3 rounded-2xl border border-floral-rose/25 bg-floral-ivory/60 text-sm focus:border-floral-rose focus:bg-white outline-none transition-all text-floral-text"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-ink-900">
-                  Event Date <span className="text-coral-500">*</span>
+                <label className="text-xs font-semibold text-floral-text">
+                  Event Date <span className="text-floral-berry">*</span>
                 </label>
                 <input
                   type="date"
                   required
                   value={eventDate}
                   onChange={(e) => setEventDate(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+                  className="w-full px-4 py-2.5 rounded-2xl border border-floral-rose/25 bg-floral-ivory/60 text-sm focus:border-floral-rose focus:bg-white outline-none text-floral-text"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-ink-900">Registry Currency</label>
+                <label className="text-xs font-semibold text-floral-text">Registry Currency</label>
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+                  className="w-full px-4 py-2.5 rounded-2xl border border-floral-rose/25 bg-floral-ivory/60 text-sm focus:border-floral-rose focus:bg-white outline-none text-floral-text"
                 >
                   <option value="USD">USD ($)</option>
                   <option value="EUR">EUR (€)</option>
@@ -213,23 +238,23 @@ export default function NewEventPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-ink-900">Location (Optional)</label>
+                <label className="text-xs font-semibold text-floral-text">Location (Optional)</label>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-taupe-400 absolute left-3.5 top-3" />
+                  <MapPin className="w-4 h-4 text-floral-dusty absolute left-3.5 top-3" />
                   <input
                     type="text"
                     placeholder="e.g. Garden Rooftop, Brooklyn"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-cream-300 bg-cream-50/50 text-sm focus:border-coral-400 focus:bg-white outline-none"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-2xl border border-floral-rose/25 bg-floral-ivory/60 text-sm focus:border-floral-rose focus:bg-white outline-none text-floral-text"
                   />
                 </div>
               </div>
             </div>
 
             {/* Curated Cover Image Presets for this Theme */}
-            <div className="space-y-2 pt-2 border-t border-cream-200">
-              <label className="text-xs font-semibold text-ink-900">
+            <div className="space-y-2 pt-2 border-t border-floral-rose/20">
+              <label className="text-xs font-semibold text-floral-text">
                 Cover Photo (Curated for {eventType})
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -238,49 +263,70 @@ export default function NewEventPage() {
                     key={idx}
                     type="button"
                     onClick={() => setCoverImage(cov.url)}
-                    className={`h-24 rounded-2xl overflow-hidden relative border-2 transition-all ${
+                    className={`h-28 sm:h-32 rounded-2xl overflow-hidden relative border-2 transition-all group ${
                       coverImage === cov.url
-                        ? 'border-coral-500 shadow-delicate ring-2 ring-coral-200'
-                        : 'border-transparent opacity-75 hover:opacity-100'
+                        ? 'border-floral-berry shadow-soft ring-2 ring-floral-rose/50'
+                        : 'border-floral-rose/25 opacity-80 hover:opacity-100 hover:border-floral-rose/50'
                     }`}
                   >
-                    <img src={cov.url} alt={cov.name} className="w-full h-full object-cover" />
-                    <span className="absolute bottom-1.5 left-1.5 right-1.5 text-[10px] font-semibold text-white bg-black/60 backdrop-blur-xs px-1.5 py-0.5 rounded-md truncate">
+                    <img src={cov.url} alt={cov.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
+                    <span className="absolute bottom-2 left-2 right-2 text-[11px] font-semibold text-white truncate text-left">
                       {cov.name}
                     </span>
+                    {coverImage === cov.url && (
+                      <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-floral-berry text-white flex items-center justify-center shadow-delicate">
+                        <CheckCircle2 className="w-4 h-4" />
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 flex flex-col sm:flex-row items-center gap-2">
                 <input
                   type="url"
                   placeholder="Or paste any custom image link (https://...)"
                   value={coverImage}
                   onChange={(e) => setCoverImage(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-xs focus:border-coral-400 focus:bg-white outline-none"
+                  className="w-full sm:flex-1 px-3.5 py-2.5 rounded-xl border border-floral-rose/25 bg-floral-ivory/60 text-xs focus:border-floral-rose focus:bg-white outline-none text-floral-text"
                 />
+                <label className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-floral-petal/30 hover:bg-floral-petal text-floral-text border border-floral-rose/30 text-xs font-semibold cursor-pointer shadow-delicate flex items-center justify-center gap-1.5 transition-colors shrink-0">
+                  {uploadingCover ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-floral-berry" />
+                  ) : (
+                    <ImageIcon className="w-3.5 h-3.5 text-floral-dusty" />
+                  )}
+                  <span>{uploadingCover ? 'Uploading...' : 'Upload Cover Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleCoverUpload}
+                    disabled={uploadingCover}
+                    className="hidden"
+                  />
+                </label>
               </div>
             </div>
           </div>
 
           {/* Card: Welcome Message for Guests */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-300 shadow-delicate space-y-4">
-            <label className="text-xs font-semibold uppercase tracking-wider text-taupe-500 block">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-floral-rose/30 shadow-delicate space-y-4">
+            <label className="text-xs font-semibold uppercase tracking-wider text-floral-dusty block">
               3. Guest Experience Note
             </label>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink-900">
+              <label className="text-xs font-semibold text-floral-text">
                 Warm Welcome Message for Guests
               </label>
               <textarea
                 rows={3}
                 value={welcomeMessage}
                 onChange={(e) => setWelcomeMessage(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl border border-cream-300 bg-cream-50/50 text-xs sm:text-sm focus:border-coral-400 focus:bg-white outline-none leading-relaxed"
+                className="w-full px-4 py-3 rounded-2xl border border-floral-rose/25 bg-floral-ivory/60 text-xs sm:text-sm focus:border-floral-rose focus:bg-white outline-none leading-relaxed text-floral-text"
               />
-              <p className="text-[11px] text-taupe-500">
+              <p className="text-[11px] text-floral-text/70 italic font-serif">
                 This heartfelt note greets guests right at the top of your public wishlist page.
               </p>
             </div>
@@ -290,14 +336,14 @@ export default function NewEventPage() {
           <div className="flex items-center justify-end gap-3 pt-4">
             <a
               href="/dashboard/events"
-              className="px-6 py-3 rounded-full border border-cream-300 text-taupe-700 text-xs font-semibold hover:bg-cream-100 transition-colors"
+              className="px-6 py-3 rounded-full border border-floral-rose/30 text-floral-text/75 text-xs font-semibold hover:bg-floral-petal/30 transition-colors"
             >
               Cancel
             </a>
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-3.5 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-2 disabled:opacity-50"
+              className="px-8 py-3.5 rounded-full bg-gradient-to-r from-floral-berry via-[#A12B56] to-floral-dusty hover:from-floral-dusty hover:to-floral-berry text-white text-xs sm:text-sm font-semibold shadow-soft hover:shadow-soft-lg transition-all flex items-center gap-2 disabled:opacity-50"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>Save & Add Gifts You Love ♡</span>

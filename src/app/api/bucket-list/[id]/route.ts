@@ -63,6 +63,11 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   const { id } = params;
   const db = getDb();
 
+  const existing = db.prepare('SELECT id FROM bucket_list_items WHERE id = ? AND user_id = ?').get(id, user.id);
+  if (!existing) {
+    return NextResponse.json({ error: 'Item not found or unauthorized' }, { status: 404 });
+  }
+
   db.prepare('DELETE FROM bucket_list_items WHERE id = ? AND user_id = ?').run(id, user.id);
   return NextResponse.json({ success: true, message: 'Item deleted' });
 }

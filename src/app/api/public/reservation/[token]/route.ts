@@ -92,3 +92,52 @@ export async function POST(req: NextRequest, { params }: { params: { token: stri
     return NextResponse.json({ error: 'Failed to update reservation' }, { status: 500 });
   }
 }
+
+export async function DELETE(req: NextRequest, { params }: { params: { token: string } }) {
+  const { token } = params;
+  const db = getDb();
+
+  try {
+    const reservation = db.prepare(`
+      SELECT id, item_id, status FROM gift_reservations WHERE cancellation_token = ?
+    `).get(token) as any;
+
+    if (!reservation) {
+      return NextResponse.json({ error: 'Reservation not found' }, { status: 404 });
+    }
+
+    if (reservation.status === 'cancelled') {
+      return NextResponse.json({ success: true, message: 'Reservation is already cancelled' });
+    }
+
+    const now = new Date().toISOString();
+
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.prepare(`
+        UPDATE gift_reservations 
+        SET status = 'cancelled', cancelled_at = ?
+        WHERE id = ?
+      `).run(now, reservation.id);
+
+      db.prepare(`
+        UPDATE wishlist_items 
+        SET quantity_reserved = MAX(0, quantity_reserved - 1), updated_at = ?
+        WHERE id = ?
+      `).run(now, reservation.item_id);
+
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: 'Your reservation has been cancelled. The gift is now available for other guests ♡',
+    });
+  } catch (error: any) {
+    console.error('Reservation DELETE error:', error);
+    return NextResponse.json({ error: 'Failed to cancel reservation' }, { status: 500 });
+  }
+}
